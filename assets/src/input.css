@@ -20,7 +20,7 @@ button:active,.button:active{transform:scale(.97)}
 [hidden]{display:none!important}
 figure,p,h1,h2,h3,ul{margin:0}
 ul{padding:0;list-style:none}
-img{display:block;width:100%;height:auto;filter:grayscale(1)}
+img{display:block;width:100%;height:auto}
 svg{width:20px;height:20px;flex-shrink:0}
 h1,h2{font-weight:300;letter-spacing:-.055em;line-height:1.12}
 h2{font-size:clamp(30px,3.35vw,52px)}
