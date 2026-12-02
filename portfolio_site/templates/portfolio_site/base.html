@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% if page_title %}{{ page_title }} — {% elif active_label and active_screen != 'home' %}{{ active_label }} — {% endif %}{{ site_profile.name|default:'AMBININTSOA Antonio' }} · Développeur web{% endblock %}</title>
-  <meta name="description" content="{% block description %}{% if page_description %}{{ page_description }}{% else %}{{ site_profile.seo_description|default:'L’univers d’AMBININTSOA Antonio, développeur web, étudiant à l’ESTI Antanimena et créatif. Découvrez mes projets, mes compétences et mon parcours.' }}{% endif %}{% endblock %}">
+  <meta name="description" content="{% block description %}{% if page_description %}{{ page_description }}{% else %}{{ site_profile.seo_description|default:'Portfolio d’AMBININTSOA Antonio, développeur web à Madagascar.' }}{% endif %}{% endblock %}">
   <meta name="theme-color" content="#080808">
   <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="{{ page_title|default:active_label|default:'Portfolio' }} — {{ site_profile.name|default:'AMBININTSOA Antonio' }} · Développeur web">
-  <meta property="og:description" content="{{ page_description|default:site_profile.seo_description|default:'Développement, créativité et nouvelles perspectives. Entrez dans mon univers.' }}">
+  <meta property="og:description" content="{{ page_description|default:site_profile.seo_description|default:'Portfolio d’AMBININTSOA Antonio, développeur web à Madagascar.' }}">
   <link rel="canonical" href="{{ canonical_url }}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23090909'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='32' fill='%23F4F4F4'%3Ea%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="{% static 'portfolio_site/fonts/Onest-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
@@ -21,22 +21,50 @@
   <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="site-header app-header">
     <a class="brand" href="{% url 'home' %}" aria-label="Antonio — Accueil">antonio<span>.</span></a>
-    <div class="header-location"><span class="location-dot"></span><span>{{ active_label|default:'Portfolio' }}</span>{% if project %}<span class="location-divider">/</span><span>{{ project.title }}</span>{% elif study %}<span class="location-divider">/</span><span>{{ study.title }}</span>{% endif %}</div>
-    <div class="header-actions"><button class="search-trigger" type="button" data-open-search aria-label="Rechercher dans le portfolio">{% include 'portfolio_site/includes/icon.html' with icon='search' %}<kbd>/</kbd></button><button class="universe-trigger" type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="universe-menu"><span>Explorer</span><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button></div>
+    <div class="header-location"><span class="location-dot"></span><span>{{ active_label|default:'Portfolio' }}</span>{% if project %}<span class="location-divider">/</span><span>{{ project.title }}</span>{% endif %}</div>
+    <div class="header-actions"><button class="search-trigger" type="button" data-open-search aria-label="Rechercher dans le portfolio">{% include 'portfolio_site/includes/icon.html' with icon='search' %}<kbd>/</kbd></button><button class="universe-trigger" type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="universe-menu"><span>Menu</span><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button></div>
   </header>
-  <nav class="space-rail" aria-label="Les espaces du portfolio"><div class="space-rail-track">{% for item in navigation %}<a href="{{ item.url }}" {% if active_screen == item.key %}aria-current="page"{% endif %}><span>{{ item.number }}</span>{{ item.label }}</a>{% endfor %}</div></nav>
+  <nav class="space-rail" aria-label="Navigation principale"><div class="space-rail-track">{% for item in navigation %}<a href="{{ item.url }}" {% if active_screen == item.key %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</div></nav>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="site-footer {% if active_screen != 'home' %}footer-compact{% endif %}">
-    <div class="footer-top"><div class="footer-introduction"><a class="brand" href="{% url 'home' %}">antonio.</a><p>Des idées, du code et un regard créatif.<br>Mon univers, en quelques pages.</p><div class="footer-invitation"><h2>La prochaine idée sera la vôtre.</h2><p>Un projet en tête ? Faisons-en le point de départ d’une conversation.</p><a class="footer-mail" href="mailto:{{ site_profile.email|default:'antonyntsoa@gmail.com' }}"><span>{{ site_profile.email|default:'antonyntsoa@gmail.com' }}</span><span>Écrire ↗</span></a></div></div><div class="footer-column"><h2>Portfolio</h2><a href="{% url 'project_list' %}">Projets</a><a href="{% url 'explorations' %}">Explorations</a><a href="{% url 'materials' %}">Matières</a><a href="{% url 'interfaces' %}">Interfaces</a><a href="{% url 'photography' %}">Photographie</a><a href="{% url 'skills' %}">Compétences</a></div><div class="footer-column"><h2>À découvrir</h2><a href="{% url 'about' %}">À propos</a><a href="{% url 'about' %}#experience">Parcours</a><a href="{% url 'skills' %}#methode">Ma démarche</a><a href="{% url 'contact' %}#faq">Questions</a><a href="{% url 'legal' %}">Confidentialité</a></div><div class="footer-column"><h2>Réseaux</h2>{% if site_profile.github_url %}<a href="{{ site_profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if site_profile.linkedin_url %}<a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}<h2 class="footer-subhead">Contact</h2><a href="{% url 'contact' %}">Parlons ensemble ↗</a><span>Madagascar</span></div></div>
+    <div class="footer-top">
+      <div class="footer-introduction">
+        <a class="brand" href="{% url 'home' %}">antonio.</a>
+        <p>Développeur web à Madagascar</p>
+      </div>
+      <div class="footer-column">
+        <h2>Portfolio</h2>
+        <a href="{% url 'project_list' %}">Projets</a>
+        <a href="{% url 'skills' %}">Compétences</a>
+        <a href="{% url 'about' %}">À propos</a>
+      </div>
+      <div class="footer-column">
+        <h2>Contact</h2>
+        <a href="{% url 'contact' %}">Formulaire de contact</a>
+        {% if site_profile.email %}<a href="mailto:{{ site_profile.email }}">{{ site_profile.email }}</a>{% endif %}
+      </div>
+      {% if site_profile.github_url or site_profile.linkedin_url %}
+      <div class="footer-column">
+        <h2>Réseaux</h2>
+        {% if site_profile.github_url %}<a href="{{ site_profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}
+        {% if site_profile.linkedin_url %}<a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
     <div class="footer-bottom"><span>© {% now 'Y' %} AMBININTSOA Antonio</span><a href="{% url 'legal' %}">Mentions légales</a><button class="motion-toggle" type="button" aria-pressed="false">Animations : activées</button><a href="#main">Retour en haut ↑</a></div>
     <a class="footer-wordmark" href="{% url 'home' %}" aria-label="Antonio — Retour à l’accueil">antonio.</a>
   </footer>
   <dialog class="universe-menu" id="universe-menu" aria-labelledby="universe-title">
-    <div class="universe-top"><a class="brand" href="{% url 'home' %}">antonio.</a><span>Un univers. Neuf espaces.</span><button class="icon-button" data-close-menu type="button" aria-label="Fermer le menu">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div>
-    <div class="universe-content"><div class="universe-intro"><p class="eyebrow">À vous d’explorer</p><h2 id="universe-title">Suivez<br>votre curiosité.</h2><p>Des sites, des idées, des images.<br>Choisissez votre prochaine destination.</p><a class="text-link" href="mailto:{{ site_profile.email|default:'antonyntsoa@gmail.com' }}">Parlons ensemble ↗</a></div><nav class="universe-links" aria-label="Menu complet">{% for item in navigation %}<a href="{{ item.url }}" {% if active_screen == item.key %}aria-current="page"{% endif %}><span>{{ item.number }}</span><strong>{{ item.label }}</strong><span aria-hidden="true">↗</span></a>{% endfor %}</nav></div>
+    <div class="universe-top"><a class="brand" href="{% url 'home' %}">antonio.</a><button class="icon-button" data-close-menu type="button" aria-label="Fermer le menu">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div>
+    <div class="universe-content">
+      <div class="universe-intro"><h2 id="universe-title">Menu</h2></div>
+      <nav class="universe-links" aria-label="Menu complet">
+        {% for item in navigation %}<a href="{{ item.url }}" {% if active_screen == item.key %}aria-current="page"{% endif %}><strong>{{ item.label }}</strong></a>{% endfor %}
+      </nav>
+    </div>
     <div class="universe-bottom"><span>AMBININTSOA Antonio · Madagascar</span><span>Échap pour fermer</span></div>
   </dialog>
-  <dialog class="search-dialog" id="portfolio-search" aria-labelledby="search-title"><div class="search-dialog-heading"><h2 id="search-title">Explorer le portfolio</h2><button type="button" class="icon-button" data-close-search aria-label="Fermer la recherche">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div><label for="portfolio-query" class="sr-only">Rechercher un projet ou un espace</label><input id="portfolio-query" type="search" placeholder="Un projet, une idée, un espace…" autocomplete="off"><p class="search-status" role="status" data-search-status></p><div class="search-results">{% for item in navigation %}<a href="{{ item.url }}" data-search-result>{{ item.label }}<span>Espace {{ item.number }}</span></a>{% endfor %}{% for project in search_projects %}<a href="{{ project.get_absolute_url }}" data-search-result>{{ project.title }}<span>Réalisation · {{ project.category.name }}</span></a>{% endfor %}{% for item in search_studies %}<a href="{{ item.url }}" data-search-result>{{ item.title }}<span>{{ item.label }}{% if item.family == 'materials' %} · Matière{% endif %}</span></a>{% endfor %}</div></dialog>
+  <dialog class="search-dialog" id="portfolio-search" aria-labelledby="search-title"><div class="search-dialog-heading"><h2 id="search-title">Rechercher</h2><button type="button" class="icon-button" data-close-search aria-label="Fermer la recherche">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div><label for="portfolio-query" class="sr-only">Rechercher un projet ou une page</label><input id="portfolio-query" type="search" placeholder="Un projet ou une page" autocomplete="off"><p class="search-status" role="status" data-search-status></p><div class="search-results">{% for item in navigation %}<a href="{{ item.url }}" data-search-result>{{ item.label }}</a>{% endfor %}{% for project in search_projects %}<a href="{{ project.get_absolute_url }}" data-search-result>{{ project.title }}<span>{{ project.category.name }}</span></a>{% endfor %}</div></dialog>
   <div class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

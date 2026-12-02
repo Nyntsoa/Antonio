@@ -1,7 +1,7 @@
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from .models import Category, ContactMessage, Project
+from .models import Category, ContactMessage, Project, Service
 
 class PortfolioPagesTests(TestCase):
     def setUp(self):
@@ -18,20 +18,30 @@ class PortfolioPagesTests(TestCase):
         )
 
     def test_main_pages_render(self):
-        for name in ("home", "about", "skills", "project_list", "explorations", "materials", "interfaces", "photography", "services", "contact", "legal"):
+        for name in ("home", "about", "skills", "project_list", "contact", "legal"):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
         self.assertEqual(self.client.get(reverse("project_detail", args=[self.published.slug])).status_code, 200)
+        self.assertRedirects(self.client.get(reverse("services")), reverse("contact"))
+        Service.objects.create(title="Un service renseigné", description="Une offre renseignée.", active=True)
+        self.assertContains(self.client.get(reverse("services")), "Un service renseigné")
 
     def test_sitemap_contains_published_projects_only(self):
         response = self.client.get(reverse("django.contrib.sitemaps.views.sitemap"))
         self.assertContains(response, self.published.get_absolute_url())
         self.assertNotContains(response, self.draft.get_absolute_url())
 
-    def test_drafts_are_not_visible(self):
+    def test_drafts_and_demos_are_not_visible(self):
+        demo = Project.objects.create(
+            title="Démo publiée", slug="demo-publiee", category=self.category,
+            summary="Un exemple fictif.", status=Project.Status.PUBLISHED, demo_label="Projet de démonstration",
+        )
         self.assertContains(self.client.get(reverse("project_list")), "Projet publié")
-        self.assertNotContains(self.client.get(reverse("project_list")), "Projet brouillon")
-        self.assertEqual(self.client.get(reverse("project_detail", args=[self.draft.slug])).status_code, 404)
+        for hidden in (self.draft, demo):
+            self.assertNotContains(self.client.get(reverse("project_list")), hidden.title)
+            self.assertNotContains(self.client.get(reverse("home")), hidden.title)
+            self.assertNotContains(self.client.get("/sitemap.xml"), hidden.get_absolute_url())
+            self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
 
     @override_settings(DEBUG=False)
     def test_custom_404_page(self):
@@ -64,7 +74,7 @@ class PortfolioPagesTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def test_screen_deep_links_are_session_private(self):
-        for name in ("home", "about", "skills", "project_list", "explorations", "materials", "interfaces", "photography", "contact"):
+        for name in ("home", "about", "skills", "project_list", "contact"):
             with self.subTest(screen=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, f'data-active-screen="{name}"')
@@ -82,9 +92,6 @@ class PortfolioPagesTests(TestCase):
         self.assertContains(projects, 'data-project-card')
         self.assertNotContains(projects, 'class="concept-art')
         self.assertNotContains(projects, 'id="home"')
-        explorations = self.client.get(reverse('explorations'))
-        self.assertContains(explorations, 'class="concept-art')
-        self.assertNotContains(explorations, 'data-project-card')
         self.assertContains(self.client.get(reverse('about')), 'id="experience"')
 
     def test_project_is_an_independent_case_study(self):
@@ -93,22 +100,23 @@ class PortfolioPagesTests(TestCase):
         self.published.solutions = 'Une solution renseignée par Antonio.'
         self.published.save()
         response = self.client.get(self.published.get_absolute_url())
-        for text in ('Une identité contrastée.', 'Un retour technique documenté.', 'Une solution renseignée par Antonio.', 'id="galerie"', 'id="bilan"'):
+        for text in ('Une identité contrastée.', 'Un retour technique documenté.', 'Une solution renseignée par Antonio.', 'id="bilan"'):
             self.assertContains(response, text)
+        for section in ('galerie', 'presentation', 'developpement'):
+            self.assertNotContains(response, f'id="{section}"')
+            self.assertNotContains(response, f'href="#{section}"')
+        self.assertContains(self.client.get('/projets/tsarakaly/'), 'id="galerie"')
         self.assertNotContains(response, 'id="project-dialog"')
         self.assertNotContains(response, self.draft.get_absolute_url())
         self.assertTrue(self.published.get_absolute_url().startswith('/projets/'))
 
-    def test_creative_detail_urls_and_labels(self):
-        from .presentation import creative_items
-        for url in (item['url'] for item in creative_items()):
+    def test_retired_collections_redirect(self):
+        for url in ('/explorations/', '/explorations/mora/', '/matieres/', '/matieres/orbite/', '/interfaces/', '/interfaces/focus/'):
             with self.subTest(url=url):
-                response = self.client.get(url)
-                self.assertContains(response, 'sans commande client')
-                self.assertContains(response, 'data-art-stage')
-                self.assertContains(response, f'<link rel="canonical" href="http://testserver{url}">')
-        self.assertEqual(self.client.get('/matieres/mora/').status_code, 404)
-        self.assertEqual(self.client.get('/explorations/inconnue/').status_code, 404)
+                self.assertRedirects(self.client.get(url), reverse('project_list'), status_code=301)
+                self.assertNotContains(self.client.get('/sitemap.xml'), url)
+        self.assertRedirects(self.client.get('/photographie/'), reverse('about') + '#portrait', status_code=301)
+        self.assertContains(self.client.get(reverse('about')), 'id="portrait"')
 
     def test_legacy_urls_redirect_to_canonical_pages(self):
         self.assertRedirects(self.client.get('/realisations/'), reverse('project_list'), status_code=301)
@@ -116,10 +124,11 @@ class PortfolioPagesTests(TestCase):
         self.assertRedirects(self.client.get(reverse('experience')), reverse('about') + '#experience', status_code=301)
 
     def test_page_metadata_and_search_follow_routes(self):
-        response = self.client.get(reverse('materials'))
-        self.assertContains(response, '<title>Matières —')
-        self.assertContains(response, 'href="/matieres/" aria-current="page"')
-        self.assertContains(response, 'href="/interfaces/focus/" data-search-result')
+        response = self.client.get(reverse('skills'))
+        self.assertContains(response, '<title>Compétences —')
+        self.assertContains(response, '<link rel="canonical" href="http://testserver/competences/">')
+        self.assertContains(response, 'href="/competences/" aria-current="page"')
+        self.assertNotContains(response, 'href="/interfaces/focus/"')
         self.assertContains(response, f'href="{self.published.get_absolute_url()}" data-search-result')
         self.assertNotContains(response, self.draft.get_absolute_url())
 

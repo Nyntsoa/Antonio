@@ -2,16 +2,14 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.core.mail import send_mail
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from .forms import ContactForm
-from .models import Category, Project, Service, Skill, SiteProfile
-from .presentation import (
-    EXPERIENCES, PORTFOLIO_FAQ, PAGE_DESCRIPTIONS, creative_items, navigation, skill_groups,
-)
+from .models import Project, Service, Skill, SiteProfile
+from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, navigation, skill_groups
 from .project_cases import case_content
 
 def public_page_cache(view):
@@ -23,27 +21,23 @@ def public_page_cache(view):
         stale_while_revalidate=3600,
     )(view)
 
-def render_portfolio(request, screen="home", *, form=None, project=None, study=None, status=200):
-    all_projects = list(Project.objects.filter(status=Project.Status.PUBLISHED).select_related("category"))
+def render_portfolio(request, screen="home", *, form=None, project=None, status=200):
+    all_projects = list(Project.objects.public().select_related("category"))
     request.portfolio_projects = all_projects
     selected = request.GET.get("category", "") if screen == "project_list" else ""
     projects = [item for item in all_projects if not selected or item.category.slug == selected]
     nav = navigation()
     index = next(i for i, item in enumerate(nav) if item['key'] == screen)
-    studies = [item for item in creative_items() if item['family'] == screen]
     context = {
         "active_screen": screen, "navigation": nav, "active_label": nav[index]['label'],
         "page_description": PAGE_DESCRIPTIONS[screen],
-        "page_number": nav[index]['number'], "previous_space": nav[(index - 1) % len(nav)],
-        "next_space": nav[(index + 1) % len(nav)],
         "projects": projects, "featured_projects": [p for p in all_projects if p.featured][:2] or all_projects[:2],
         "selected_category": selected,
-        "categories": Category.objects.filter(projects__status=Project.Status.PUBLISHED).distinct(),
+        "categories": sorted({item.category for item in all_projects}, key=lambda category: (category.order, category.name)),
         "skill_groups": skill_groups(Skill.objects.filter(active=True)) if screen == 'skills' else [],
         "experiences": EXPERIENCES, "form": form if form is not None else ContactForm(),
-        "project": project, "study": study, "studies": studies,
+        "project": project,
         "screen_template": f"portfolio_site/pages/{screen}.html",
-        "portfolio_faq": PORTFOLIO_FAQ,
     }
     if project:
         project_index = next(i for i, item in enumerate(all_projects) if item.pk == project.pk)
@@ -53,13 +47,6 @@ def render_portfolio(request, screen="home", *, form=None, project=None, study=N
                         "page_description": project.seo_description or project.summary,
                         "previous_project": all_projects[(project_index - 1) % len(all_projects)] if len(all_projects) > 1 else None,
                         "next_project": all_projects[(project_index + 1) % len(all_projects)] if len(all_projects) > 1 else None})
-    if study:
-        study_index = studies.index(study)
-        context.update({"screen_template": "portfolio_site/pages/creative_detail.html",
-                        "page_title": study['title'] + ' · ' + study['label'],
-                        "page_description": study['description'],
-                        "previous_study": studies[(study_index - 1) % len(studies)],
-                        "next_study": studies[(study_index + 1) % len(studies)]})
     response = render(request, "portfolio_site/desktop.html", context, status=status)
     # Contact responses carry a session token. Keep HTML private consistently.
     response["Cache-Control"] = "private, no-cache"
@@ -84,7 +71,7 @@ def project_list(request):
     return render_portfolio(request, "project_list")
 
 def project_detail(request, slug):
-    project = get_object_or_404(Project.objects.select_related("category").prefetch_related("images"), slug=slug, status=Project.Status.PUBLISHED)
+    project = get_object_or_404(Project.objects.public().select_related("category").prefetch_related("images"), slug=slug)
     return render_portfolio(request, "project_list", project=project)
 
 
@@ -96,32 +83,19 @@ def legacy_projects(request, slug=None):
     return redirect(target, permanent=True)
 
 
-def explorations(request):
-    return render_portfolio(request, 'explorations')
-
-
-def materials(request):
-    return render_portfolio(request, 'materials')
-
-
-def interfaces(request):
-    return render_portfolio(request, 'interfaces')
+def legacy_creative(request, slug=None):
+    return redirect("project_list", permanent=True)
 
 
 def photography(request):
-    return render_portfolio(request, 'photography')
-
-
-def creative_detail(request, space, slug):
-    family = {'explorations': 'explorations', 'matieres': 'materials', 'interfaces': 'interfaces'}.get(space)
-    study = next((item for item in creative_items() if item['family'] == family and item['key'] == slug), None)
-    if study is None:
-        raise Http404('Exploration introuvable')
-    return render_portfolio(request, family, study=study)
+    return redirect(reverse("about") + "#portrait", permanent=True)
 
 @public_page_cache
 def services(request):
-    return render(request, "portfolio_site/services.html", {"services": Service.objects.filter(active=True)})
+    active_services = list(Service.objects.filter(active=True))
+    if not active_services:
+        return redirect("contact")
+    return render(request, "portfolio_site/services.html", {"services": active_services})
 
 def contact(request):
     return render_portfolio(request, "contact")
@@ -155,10 +129,7 @@ def contact_submit(request):
 
 @public_page_cache
 def legal(request):
-    profile = SiteProfile.objects.first()
-    if not profile or (not profile.legal_notice and not profile.privacy_notice):
-        return render(request, "portfolio_site/legal.html")
-    return render(request, "portfolio_site/legal.html", {"profile": profile})
+    return render(request, "portfolio_site/legal.html")
 
 @cache_control(public=True, max_age=0, s_maxage=86400, stale_while_revalidate=86400)
 def robots_txt(request):

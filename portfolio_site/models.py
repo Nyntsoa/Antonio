@@ -7,13 +7,13 @@ from .image_variants import create_image_variants, image_srcset
 
 IMAGE_VALIDATOR = FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
 DOC_VALIDATOR = FileExtensionValidator(["pdf"])
-DEMO_IMAGE_ASSETS = {
+PROJECT_PREVIEW_ASSETS = {
     "tsarakaly": "portfolio_site/images/projects/tsarakaly",
     "mada-market": "portfolio_site/images/projects/mada-market",
     "gilasy": "portfolio_site/images/projects/gilasy",
     "vakansy-mada": "portfolio_site/images/projects/vakansy-mada",
 }
-DEMO_IMAGE_WIDTHS = (320, 640, 960, 1440)
+PROJECT_PREVIEW_WIDTHS = (320, 640, 960, 1440)
 
 def validate_upload_size(file):
     if file.size > 5 * 1024 * 1024:
@@ -39,6 +39,11 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+class ProjectQuerySet(models.QuerySet):
+    def public(self):
+        return self.filter(status=Project.Status.PUBLISHED, demo_label="")
+
 
 class Project(models.Model):
     class Status(models.TextChoices):
@@ -69,6 +74,8 @@ class Project(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = ProjectQuerySet.as_manager()
+
     class Meta:
         ordering = ["order", "-created_at"]
         verbose_name = "projet"
@@ -83,8 +90,8 @@ class Project(models.Model):
 
     def save(self, *args, **kwargs):
         self.__dict__.pop("cover_srcset", None)
-        self.__dict__.pop("demo_image_url", None)
-        self.__dict__.pop("demo_image_srcset", None)
+        self.__dict__.pop("static_preview_url", None)
+        self.__dict__.pop("static_preview_srcset", None)
         new_cover = bool(self.cover and getattr(self.cover, "_file", None))
         super().save(*args, **kwargs)
         if new_cover:
@@ -97,29 +104,25 @@ class Project(models.Model):
     def tool_list(self):
         return [item.strip() for item in self.tools.split(",") if item.strip()]
 
-    @cached_property
-    def demo_image_url(self):
-        from django.templatetags.static import static
-        asset = DEMO_IMAGE_ASSETS.get(self.slug)
-        if asset:
-            return static(f"{asset}-960.webp")
-        illustrations = {
-            "site-vitrine-cafe": "images/demo-site-vitrine-cafe.svg",
-            "boutique-artisanale": "images/demo-boutique-artisanale.svg",
-            "tableau-de-bord-associatif": "images/demo-tableau-de-bord-associatif.svg",
-        }
-        illustration = illustrations.get(self.slug)
-        return static(illustration) if illustration else ""
+    @property
+    def preview_url(self):
+        return self.cover.url if self.cover else self.static_preview_url
 
     @cached_property
-    def demo_image_srcset(self):
+    def static_preview_url(self):
         from django.templatetags.static import static
-        asset = DEMO_IMAGE_ASSETS.get(self.slug)
+        asset = PROJECT_PREVIEW_ASSETS.get(self.slug)
+        return static(f"{asset}-960.webp") if asset else ""
+
+    @cached_property
+    def static_preview_srcset(self):
+        from django.templatetags.static import static
+        asset = PROJECT_PREVIEW_ASSETS.get(self.slug)
         if not asset:
             return ""
         return ", ".join(
             f"{static(f'{asset}-{width}.webp')} {width}w"
-            for width in DEMO_IMAGE_WIDTHS
+            for width in PROJECT_PREVIEW_WIDTHS
         )
 
 class ProjectImage(models.Model):

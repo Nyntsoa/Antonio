@@ -4,7 +4,7 @@
   root.classList.add('has-js');
   const gsap = window.gsap;
   const main = document.getElementById('main');
-  const legacySpaces = {laboratoire:'/explorations/',matieres:'/matieres/',interfaces:'/interfaces/',photographie:'/photographie/',project_list:'/projets/',skills:'/competences/',about:'/a-propos/',experience:'/a-propos/#experience',contact:'/contact/',faq:'/contact/#faq',methode:'/competences/#methode'};
+  const legacySpaces = {laboratoire:'/projets/',matieres:'/projets/',interfaces:'/projets/',photographie:'/a-propos/#portrait',project_list:'/projets/',skills:'/competences/',about:'/a-propos/',experience:'/a-propos/#experience',contact:'/contact/',faq:'/contact/',methode:'/competences/'};
   if (location.pathname === '/' && legacySpaces[location.hash.slice(1)]) {
     location.replace(legacySpaces[location.hash.slice(1)]);
     return;
@@ -24,7 +24,6 @@
       gsap.killTweensOf('[data-reveal], #main');
       gsap.set('[data-reveal], #main', {clearProps:'all'});
     }
-    if (reduced()) stopStudyMotion();
   }
   motionButton?.addEventListener('click', () => {
     manualMotion = !reduced();
@@ -45,7 +44,7 @@
   window.addEventListener('pageshow', event => { if (event.persisted) restorePage(); });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self') || link.hasAttribute('data-lightbox') || link.hasAttribute('data-open-photo')) return;
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self') || link.hasAttribute('data-lightbox')) return;
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin || !['http:','https:'].includes(url.protocol)) return;
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
@@ -153,25 +152,6 @@
     }, {rootMargin:'-25% 0px -55% 0px'});
     document.querySelectorAll('.case-section[id]').forEach(section => chapterObserver.observe(section));
   }
-  const methodTabs = [...document.querySelectorAll('[data-method]')];
-  const methodPanels = [...document.querySelectorAll('.method-panel')];
-  function selectMethod(index, focus=false) {
-    methodTabs.forEach((tab,i) => {
-      tab.setAttribute('aria-selected',String(i===index)); tab.tabIndex=i===index?0:-1;
-      if (i===index && focus) tab.focus();
-    });
-    methodPanels.forEach((panel,i) => {panel.hidden=i!==index;});
-  }
-  methodTabs.forEach((tab,index) => {
-    tab.addEventListener('click',()=>selectMethod(index));
-    tab.addEventListener('keydown',event=>{
-      if (!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-      event.preventDefault();
-      selectMethod(event.key==='Home'?0:event.key==='End'?methodTabs.length-1:(index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)+methodTabs.length)%methodTabs.length,true);
-    });
-  });
-  if (methodTabs.length) selectMethod(0);
-
   const imageDialog = document.getElementById('image-view');
   document.querySelectorAll('[data-lightbox]').forEach(link=>link.addEventListener('click',event=>{
     if (event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !imageDialog) return;
@@ -184,27 +164,7 @@
     showModal(imageDialog);
   }));
   document.querySelector('[data-close-image]')?.addEventListener('click',()=>imageDialog.close());
-  const photoDialog=document.getElementById('portrait-view');
-  document.querySelector('[data-open-photo]')?.addEventListener('click',event=>{
-    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
-    event.preventDefault();showModal(photoDialog);
-  });
-  document.querySelector('[data-close-photo]')?.addEventListener('click',()=>photoDialog.close());
 
-  const artStage = document.querySelector('[data-art-stage]');
-  const artButton = document.querySelector('[data-art-motion]');
-  function stopStudyMotion() {
-    document.querySelector('[data-art-stage]')?.classList.remove('is-playing');
-    const button=document.querySelector('[data-art-motion]');
-    if(button){button.setAttribute('aria-pressed','false');button.textContent='Animer l’étude ↗';}
-  }
-  artButton?.addEventListener('click',()=>{
-    if(reduced()) { artButton.textContent='Animations réduites'; return; }
-    const playing=artStage.classList.toggle('is-playing');
-    artButton.setAttribute('aria-pressed',String(playing));
-    artButton.textContent=playing?'Mettre en pause':'Animer l’étude ↗';
-  });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStudyMotion();});
   syncMotion();
   if (gsap && 'IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver(entries => {

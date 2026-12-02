@@ -1,8 +1,13 @@
 {% extends 'portfolio_site/base.html' %}
 {% block content %}
 <div class="portfolio-page multipage-page page-{{ active_screen }}" data-active-screen="{{ active_screen }}">
-  {% if active_screen != 'home' %}<nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{% url 'home' %}">Accueil</a><span aria-hidden="true">/</span>{% if project or study %}<a href="{% url active_screen %}">{{ active_label }}</a><span aria-hidden="true">/</span><span aria-current="page">{% if project %}{{ project.title }}{% else %}{{ study.title }}{% endif %}</span>{% else %}<span aria-current="page">{{ active_label }}</span>{% endif %}<span class="space-number">Espace {{ page_number }} / 09</span></nav>{% endif %}
+  {% if active_screen != 'home' %}
+  <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+    <a href="{% url 'home' %}">Accueil</a><span aria-hidden="true">/</span>
+    {% if project %}<a href="{% url active_screen %}">{{ active_label }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ project.title }}</span>
+    {% else %}<span aria-current="page">{{ active_label }}</span>{% endif %}
+  </nav>
+  {% endif %}
   {% include screen_template %}
-  {% if not project and not study %}<nav class="space-pagination" aria-label="Continuer l’exploration"><a href="{{ previous_space.url }}"><span>← Espace précédent</span><strong>{{ previous_space.label }}</strong></a><span class="pagination-center">{{ page_number }} / 09</span><a href="{{ next_space.url }}"><span>Espace suivant →</span><strong>{{ next_space.label }}</strong></a></nav>{% endif %}
 </div>
 {% endblock %}
