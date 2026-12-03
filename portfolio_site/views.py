@@ -11,7 +11,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from .forms import ContactForm
 from .models import Project, Service, Skill, SiteProfile
-from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, navigation, skill_groups
+from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, skill_groups
 from .project_cases import case_content
 
 logger = logging.getLogger(__name__)
@@ -26,31 +26,43 @@ def public_page_cache(view):
     )(view)
 
 def render_portfolio(request, screen="home", *, form=None, project=None, status=200):
-    all_projects = list(Project.objects.public().select_related("category"))
-    request.portfolio_projects = all_projects
-    selected = request.GET.get("category", "") if screen == "project_list" else ""
-    projects = [item for item in all_projects if not selected or item.category.slug == selected]
-    nav = navigation()
-    index = next(i for i, item in enumerate(nav) if item['key'] == screen)
     context = {
-        "active_screen": screen, "navigation": nav, "active_label": nav[index]['label'],
+        "active_screen": screen, "active_label": SCREEN_LABELS[screen],
         "page_description": PAGE_DESCRIPTIONS[screen],
-        "projects": projects, "featured_projects": [p for p in all_projects if p.featured][:2] or all_projects[:2],
-        "selected_category": selected,
-        "categories": sorted({item.category for item in all_projects}, key=lambda category: (category.order, category.name)),
-        "skill_groups": skill_groups(Skill.objects.filter(active=True)) if screen == 'skills' else [],
-        "experiences": EXPERIENCES, "form": form if form is not None else ContactForm(),
         "project": project,
         "screen_template": f"portfolio_site/pages/{screen}.html",
     }
     if project:
-        project_index = next(i for i, item in enumerate(all_projects) if item.pk == project.pk)
+        projects = list(Project.objects.public().for_navigation())
+        request.portfolio_projects = projects
+        index = next((i for i, item in enumerate(projects) if item.pk == project.pk), None)
         context.update(case_content(project))
-        context.update({"screen_template": "portfolio_site/pages/project_detail.html",
-                        "page_title": project.seo_title or project.title,
-                        "page_description": project.seo_description or project.summary,
-                        "previous_project": all_projects[(project_index - 1) % len(all_projects)] if len(all_projects) > 1 else None,
-                        "next_project": all_projects[(project_index + 1) % len(all_projects)] if len(all_projects) > 1 else None})
+        context.update({
+            "screen_template": "portfolio_site/pages/project_detail.html",
+            "page_title": project.seo_title or project.title,
+            "page_description": project.seo_description or project.summary,
+        })
+        if index is not None and len(projects) > 1:
+            context["previous_project"] = projects[index - 1]
+            context["next_project"] = projects[(index + 1) % len(projects)]
+    elif screen == "project_list":
+        all_projects = list(Project.objects.public().select_related("category"))
+        request.portfolio_projects = all_projects
+        selected = request.GET.get("category", "")
+        context.update({
+            "selected_category": selected,
+            "projects": [item for item in all_projects if not selected or item.category.slug == selected],
+            "categories": sorted({item.category for item in all_projects}, key=lambda category: (category.order, category.name)),
+        })
+    elif screen == "home":
+        projects = Project.objects.public().select_related("category")
+        context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
+    elif screen == "skills":
+        context["skill_groups"] = skill_groups(Skill.objects.filter(active=True))
+    elif screen == "about":
+        context["experiences"] = EXPERIENCES
+    elif screen == "contact":
+        context["form"] = form if form is not None else ContactForm()
     response = render(request, "portfolio_site/desktop.html", context, status=status)
     # Contact responses carry a session token. Keep HTML private consistently.
     response["Cache-Control"] = "private, no-cache"
@@ -110,12 +122,17 @@ def contact_submit(request):
     wants_json = "application/json" in request.headers.get("Accept", "")
     ip = request.META.get("REMOTE_ADDR", "unknown")
     key = f"contact-rate:{ip}"
-    if cache.get(key, 0) >= 5:
+    attempts = cache.get(key, 0)
+    if attempts >= 5:
+        feedback = "Trop de tentatives. Réessayez dans une heure."
         if wants_json:
-            return JsonResponse({"ok": False, "message": "Trop de tentatives. Merci de réessayer dans une heure."}, status=429)
-        messages.error(request, "Trop de tentatives. Merci de réessayer dans une heure.")
-        return redirect("contact")
-    cache.set(key, cache.get(key, 0) + 1, 3600)
+            response = JsonResponse({"ok": False, "message": feedback}, status=429)
+        else:
+            messages.error(request, feedback)
+            response = render_portfolio(request, "contact", form=form, status=429)
+        response["Retry-After"] = "3600"
+        return response
+    cache.set(key, attempts + 1, 3600)
     if form.is_valid():
         message = form.save()
         recipient = settings.CONTACT_NOTIFY_EMAIL

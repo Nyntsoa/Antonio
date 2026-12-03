@@ -7,6 +7,7 @@ SCREEN_DEFINITIONS = [
     ('about', 'À propos'),
     ('contact', 'Contact'),
 ]
+SCREEN_LABELS = dict(SCREEN_DEFINITIONS)
 
 PAGE_DESCRIPTIONS = {
     'home': 'AMBININTSOA Antonio, développeur web à Madagascar. Découvrez ses sites vitrines et plateformes web, pensés pour le mobile et l’ordinateur.',

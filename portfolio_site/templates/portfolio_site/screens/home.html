@@ -1,9 +1,15 @@
-<section class="hero silver-panel" id="home" aria-labelledby="home-title">
-  <div class="hero-light" aria-hidden="true"></div>
+<section class="hero home-hero" id="home" aria-labelledby="home-title">
   <div class="hero-content">
-    <p class="eyebrow" data-reveal>AMBININTSOA Antonio</p>
-    <h1 id="home-title" data-reveal>Développeur web</h1>
-    <p class="hero-description" data-reveal>Je développe des sites vitrines et des plateformes web faciles à utiliser, sur mobile comme sur ordinateur.</p>
-    <a class="button hero-button" href="{% url 'project_list' %}" data-reveal>Voir mes projets <span class="button-icon">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></a>
+    <p class="hero-name">{{ site_profile.name }}</p>
+    <h1 id="home-title">Développeur <span>web full stack.</span></h1>
+    <p class="hero-description">Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
+    <div class="hero-actions">
+      <a class="button button-accent" href="{% url 'project_list' %}">Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
+      <a class="button" href="{% url 'contact' %}">Me contacter</a>
+    </div>
   </div>
+  <figure class="hero-portrait">
+    {% include 'portfolio_site/includes/portrait.html' with priority=True portrait_sizes='(max-width: 720px) 240px, (max-width: 1000px) 43vw, 415px' %}
+    <figcaption>{% include 'portfolio_site/includes/icon.html' with icon='location' %} {{ site_profile.location|default:'Madagascar' }}</figcaption>
+  </figure>
 </section>

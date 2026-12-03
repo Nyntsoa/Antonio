@@ -180,7 +180,19 @@ class PortfolioPagesTests(TestCase):
         cache.set("contact-rate:127.0.0.1", 5, 60)
         response = self.client.post(url, {}, HTTP_ACCEPT="application/json")
         self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["Retry-After"], "3600")
         self.assertFalse(response.json()["ok"])
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+    def test_contact_rate_limit_preserves_form_without_javascript(self):
+        cache.set("contact-rate:127.0.0.1", 5, 60)
+        message = "Bonjour, je souhaite conserver ce message."
+        response = self.client.post(reverse("contact_submit"), {
+            "name": "Samira", "email": "samira@example.com", "subject": "Projet à discuter", "message": message,
+        })
+        self.assertContains(response, message, status_code=429)
+        self.assertContains(response, "Trop de tentatives", status_code=429)
+        self.assertEqual(response.headers["Retry-After"], "3600")
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def tearDown(self):

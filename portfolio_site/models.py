@@ -44,6 +44,9 @@ class ProjectQuerySet(models.QuerySet):
     def public(self):
         return self.filter(status=Project.Status.PUBLISHED, demo_label="")
 
+    def for_navigation(self):
+        return self.select_related("category").only("title", "slug", "category__name")
+
 
 class Project(models.Model):
     class Status(models.TextChoices):

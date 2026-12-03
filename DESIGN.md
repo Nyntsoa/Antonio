@@ -2,22 +2,21 @@
 
 ## Navigation et contenu
 
-L’accueil présente une sélection de projets. La navigation donne accès au catalogue, aux compétences, au parcours et au contact. Le portrait figure sur la page À propos.
+L’accueil présente Antonio, sa sélection de projets et la maquette interactive. La navigation donne accès au catalogue, aux compétences, au parcours et au contact.
 
 Tsarakaly, MADA MARKET, Gilasy et Vakansy Mada disposent de fiches projet avec leurs captures. Les rubriques de chaque fiche suivent les informations renseignées dans l’administration. Les anciennes pages d’expérimentation redirigent vers le catalogue.
 
 ## Typographie et palette
 
-General Sans pour les titres et boutons, via l’API officielle Fontshare : https://www.fontshare.com/fonts/general-sans. Onest auto-hébergée pour le texte et comme repli ; sa licence SIL OFL accompagne les fichiers dans `portfolio_site/static/portfolio_site/fonts/`.
+Onest est hébergée dans le dépôt. Sa licence SIL OFL accompagne les fichiers dans `portfolio_site/static/portfolio_site/fonts/`.
 
-Fond #080808, surfaces #121212 et #1B1B1B, texte #EEEEEE, secondaire #A7A7A7. Reflets, gradients, grain et illustrations restent monochromes. Les images existantes sont affichées en niveaux de gris, leurs originaux étant conservés.
+Le fond anthracite `#151418` et les surfaces légèrement violacées accompagnent un texte crème `#F5F0E9`. Le lilas `#D6C7FF` signale les actions principales. Les photos et les captures conservent leur palette d’origine.
 
 ## Interactions
 
 - Recherche insensible aux accents et accessible avec `/` depuis chaque espace. Les résultats ouvrent les URL des pages.
-- Menu plein écran, focus contenu dans la fenêtre, fermeture Échap, flèches haut/bas et Home/End dans les destinations.
-- Barre des espaces horizontale sur petit écran, état actif rendu par Django, liens précédent/suivant des fiches projet et fil d’Ariane.
-- Navigation native entre documents, avec sortie/entrée GSAP. Aucun routeur client ni historique artificiel : retour, suivant, actualisation et restauration du défilement restent gérés par le navigateur.
+- Navigation principale persistante, défilable horizontalement sur petit écran. Django rend l’état actif, le fil d’Ariane et les liens précédent et suivant des fiches projet.
+- Le navigateur ouvre les pages directement et gère l’historique et le défilement. GSAP anime les révélations au scroll.
 - Pages projet avec navigation par chapitres ; fenêtres natives uniquement pour agrandir les captures de projet.
 - Formulaire Django existant : CSRF, validation serveur, limitation de fréquence, erreurs accessibles et conservation des champs en cas de panne réseau.
 - Animations GSAP et préférence de réduction des animations persistante. Les projets et le formulaire restent accessibles sans JavaScript.

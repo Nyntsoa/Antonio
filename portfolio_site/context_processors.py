@@ -5,7 +5,7 @@ def site_settings(request):
     profile = SiteProfile.objects.first() or SiteProfile()
     projects = getattr(request, "portfolio_projects", None)
     if projects is None:
-        projects = Project.objects.public().select_related("category")
+        projects = Project.objects.public().for_navigation()
     return {
         "site_profile": profile, "navigation": navigation(),
         "active_label": "Portfolio", "page_description": profile.seo_description,
