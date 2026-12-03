@@ -1,6 +1,6 @@
 <article class="project-card" data-project-card data-category="{{ project.category.slug }}" data-reveal>
   <a class="project-card-link" href="{{ project.get_absolute_url }}" aria-labelledby="project-title-{{ project.slug }}">
-    <div class="project-preview">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 502px) calc(100vw - 32px), (max-width: 760px) 470px, (max-width: 992px) 47vw, 470px' %}</div>
+    <div class="project-preview">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 502px) calc(100vw - 32px), (max-width: 760px) 470px, (max-width: 1172px) 47vw, 557px' %}</div>
     <div class="project-info">
       <p class="project-category">{{ project.category.name }}</p>
       <div class="project-title-row"><h2 id="project-title-{{ project.slug }}">{{ project.title }}</h2><span class="project-card-arrow" aria-hidden="true">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></div>
