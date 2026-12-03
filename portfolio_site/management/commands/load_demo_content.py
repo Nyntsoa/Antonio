@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from portfolio_site.models import Category, Project, Service, SiteProfile, Skill
+from portfolio_site.models import Category, Project, Service, SiteProfile
 
 class Command(BaseCommand):
     help = "Charge un profil et des projets de démonstration clairement identifiés."
@@ -39,9 +39,4 @@ class Command(BaseCommand):
         ]
         for order, (title, description) in enumerate(service_items, 1):
             Service.objects.get_or_create(title=title, defaults={"description": description, "order": order, "active": False})
-        for order, (name, group) in enumerate([
-            ("Python", "Backend"), ("Django", "Backend"), ("HTML", "Front-end"), ("CSS", "Front-end"),
-            ("JavaScript", "Front-end"), ("React", "Front-end"), ("PostgreSQL", "Données"),
-        ], 1):
-            Skill.objects.update_or_create(name=name, defaults={"group": group, "order": order, "active": True})
         self.stdout.write(self.style.SUCCESS("Contenu de démonstration chargé. Les projets et services de démonstration sont masqués."))

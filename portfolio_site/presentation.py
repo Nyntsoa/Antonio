@@ -11,17 +11,34 @@ SCREEN_DEFINITIONS = [
 PAGE_DESCRIPTIONS = {
     'home': 'AMBININTSOA Antonio, développeur web à Madagascar. Découvrez ses sites vitrines et plateformes web, pensés pour le mobile et l’ordinateur.',
     'project_list': 'Découvrez les réalisations web d’Antonio dans la restauration, le commerce en ligne et le tourisme, avec les fonctionnalités et les captures des sites.',
-    'skills': 'Les technologies utilisées par AMBININTSOA Antonio pour le développement web, du frontend au backend et aux bases de données.',
+    'skills': 'Les compétences full stack d’AMBININTSOA Antonio, des interfaces web et des API Django au déploiement et au travail en équipe.',
     'about': 'Le parcours d’AMBININTSOA Antonio, développeur web en alternance chez Befiana Platform et étudiant à l’ESTI Antanimena.',
     'contact': 'Contactez AMBININTSOA Antonio pour discuter d’un projet web, proposer une collaboration ou poser une question sur ses réalisations.',
 }
 
-SKILL_GROUPS = [
-    ('Frontend', 'layout', {'html', 'css', 'javascript', 'react'}),
-    ('Backend', 'server', {'python', 'django'}),
-    ('Bases de données', 'database', {'postgresql'}),
-    ('Autres compétences', 'tools', set()),
-]
+SKILL_GROUPS = (
+    ('frontend', 'Frontend Development', 'Frontend', 'layout'),
+    ('backend', 'Backend Development', 'Backend', 'server'),
+    ('database', 'Database', 'Données', 'database'),
+    ('tools', 'Tools & Technologies', 'Outils', 'tools'),
+    ('deployment', 'Deployment & Environment', 'Déploiement', 'arrow-up'),
+    ('soft-skills', 'Soft Skills', 'Soft skills', 'person'),
+)
+
+SKILL_GROUP_ALIASES = {
+    'front-end': 'frontend', 'back-end': 'backend', 'données': 'database',
+    'bases de données': 'database', 'outils': 'tools', 'déploiement': 'deployment',
+}
+SKILL_NAME_ALIASES = {'html': 'HTML5', 'css': 'CSS3', 'react': 'React.js'}
+SKILL_ICONS = {
+    'html5': 'html5', 'css3': 'css', 'javascript': 'javascript', 'react.js': 'react',
+    'bootstrap': 'bootstrap', 'python': 'python', 'django': 'django',
+    'django rest framework': 'django', 'postgresql': 'postgresql', 'mysql': 'mysql',
+    'sqlite': 'sqlite', 'git': 'git', 'github': 'github', 'npm': 'npm',
+    'postman': 'postman', 'figma': 'figma', 'vercel': 'vercel', 'render': 'render',
+    'linux': 'linux',
+}
+PRIMARY_SKILLS = {'javascript', 'react.js', 'python', 'django', 'postgresql', 'git', 'vercel'}
 
 EXPERIENCES = [
     {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Deuxième année de licence'},
@@ -34,8 +51,27 @@ def navigation():
 
 
 def skill_groups(skills):
-    groups = [{'name': name, 'icon': icon, 'names': []} for name, icon, _ in SKILL_GROUPS]
-    lookup = {name: index for index, (_, _, names) in enumerate(SKILL_GROUPS) for name in names}
+    groups = {
+        key: {'key': key, 'name': name, 'label': label, 'icon': icon, 'skills': []}
+        for key, name, label, icon in SKILL_GROUPS
+    }
+    lookup = {name.casefold(): key for key, name, _, _ in SKILL_GROUPS}
+    lookup.update({label.casefold(): key for key, _, label, _ in SKILL_GROUPS})
+    lookup.update(SKILL_GROUP_ALIASES)
+    skills = list(skills)
+    names = {skill.name.casefold() for skill in skills}
+    seen = set()
     for skill in skills:
-        groups[lookup.get(skill.name.casefold(), len(groups) - 1)]['names'].append(skill.name)
-    return [group for group in groups if group['names']]
+        alias = SKILL_NAME_ALIASES.get(skill.name.casefold())
+        if alias and alias.casefold() in names:
+            continue
+        name = alias or skill.name
+        normalized = name.casefold()
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        group = groups[lookup.get(skill.group.strip().casefold(), 'tools')]
+        group['skills'].append({
+            'name': name, 'icon': SKILL_ICONS.get(normalized), 'primary': normalized in PRIMARY_SKILLS,
+        })
+    return [group for group in groups.values() if group['skills']]

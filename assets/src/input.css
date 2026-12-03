@@ -603,7 +603,7 @@ html{scroll-padding-top:155px}
 .demo-stage-heading [data-demo-size]{color:#bdad96}
 .demo-device{--demo-width:900px;width:min(100%,var(--demo-width));margin-inline:auto;container-type:inline-size;border:1px solid #777061;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #0007}
 .demo-device[data-demo-device="tablet"]{--demo-width:580px}
-.demo-device[data-demo-device="mobile"]{--demo-width:402px;--demo-ratio:402 / 874;position:relative;aspect-ratio:var(--demo-ratio)}
+.demo-device[data-demo-device="mobile"]{--demo-width:280px;--demo-viewport-width:30svh;--demo-ratio:280 / 600;position:relative;width:min(100%,var(--demo-width),var(--demo-viewport-width));aspect-ratio:var(--demo-ratio)}
 .demo-device[data-demo-device="mobile"] .demo-site{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto}
 .demo-device[data-demo-device="mobile"] .demo-site-header,.demo-device[data-demo-device="mobile"] .demo-site-footer{flex-shrink:0}
 .demo-device[data-demo-device="mobile"] .demo-site-footer{margin-top:auto}
@@ -818,8 +818,24 @@ html:not(.has-js) .photo-feature .photo-open{display:none}
 }
 @media(max-width:360px){.app-header .brand{font-size:22px}.universe-trigger{padding-inline:12px;gap:12px}.page-intro h1,.multipage-page>.section .section-heading h1{font-size:35px}.catalogue-filters a{font-size:10px}.project-catalogue .project-title-row{flex-direction:column;gap:5px}.space-pagination strong,.detail-pagination strong{font-size:18px}.detail-pagination>a>span{font-size:9px}.case-heading h1{font-size:44px}.home-about,.collection-bridge{padding:22px 18px}.collection-bridge .round-icon{display:none}}
 
-.page-skills .capability-card{grid-template-columns:1fr;min-height:0;padding:24px}
-.page-skills .capability-copy{flex-direction:row;align-items:center;gap:14px;padding:0}
-.page-skills .capability-copy h2{font-size:20px;font-weight:500}
-.page-skills .skill-list{align-items:center}
+.page-skills{padding-bottom:clamp(40px,7vw,92px)}
+.page-skills .skills-heading{margin-bottom:26px}
+.page-skills .skills-heading h1{font-size:clamp(40px,6vw,80px);color:#f2eee7}
+.page-skills .skills-heading p{max-width:60ch;margin-top:14px;color:#bdb7ad;font-size:clamp(15px,1.4vw,18px)}
+.skills-index{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:20px}
+.skills-index a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid #34312d;border-radius:999px;color:#ddd7cd;font-size:13px;transition:background-color .18s,border-color .18s}
+.skills-index a:hover,.skills-index a:focus-visible{background:#28241e;border-color:#81715e}
+.page-skills .capability-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.page-skills .capability-card{display:flex;flex-direction:column;min-width:0;min-height:0;gap:19px;padding:clamp(16px,2vw,27px);scroll-margin-top:12px;border-color:#38342f;background:linear-gradient(150deg,#211f1c,#141413 78%);transition:border-color .2s,box-shadow .2s}
+.page-skills .capability-card:target{border-color:#ae9677;box-shadow:inset 0 0 0 1px #ae967766}
+@media(hover:hover){.page-skills .capability-card:hover{border-color:#82705b;box-shadow:0 12px 24px #0005}}
+.page-skills .capability-copy{flex-direction:row;align-items:center;justify-content:flex-start;gap:13px;padding:0 0 16px;border-bottom:1px solid #37332f}
+.page-skills .capability-icon{width:39px;height:39px;flex-shrink:0;border-color:#504439;background:#302820;color:#e7c9a4}
+.page-skills .capability-copy h2{color:#f2eee7;font-size:clamp(17px,1.65vw,22px);font-weight:600;line-height:1.16;letter-spacing:-.025em}
+.page-skills .skill-list{align-items:flex-start;gap:8px}
+.page-skills .skill-list li{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:7px 11px;border-color:#37352f;background:#23221f;color:#ddd7ce;font-size:13px;overflow-wrap:anywhere}
+.page-skills .skill-list .skill-primary{border-color:#695641;background:#372d23;color:#ffe2bc;font-weight:600}
+.page-skills .skill-brand{width:15px;height:15px;fill:currentColor}
+@media(max-width:1120px){.page-skills .capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.page-skills .capability-grid{grid-template-columns:minmax(0,1fr)}}
 #portrait{scroll-margin-top:135px}
