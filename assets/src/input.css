@@ -891,7 +891,9 @@ html:not(.has-js) .search-trigger{display:none}
 .hero-name{color:var(--silver);font-size:14px;font-weight:600}
 .hero-name span{margin-inline:3px;color:var(--accent)}
 .home-hero h1{margin:16px 0 0;color:var(--ink);font-size:clamp(40px,6.7vw,94px);font-weight:650;line-height:.99;letter-spacing:-.07em}
-.home-hero h1 span{display:block;color:var(--accent)}
+.hero-title-line{display:block;overflow:hidden;padding-block:.12em;margin-block:-.12em}
+.hero-title-line>[data-hero-line]{display:block}
+.hero-title-accent{color:var(--accent)}
 .home-hero .hero-description{max-width:46ch;margin:22px 0 26px;color:var(--muted);font-size:clamp(15px,1.55vw,18px);line-height:1.6}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hero-actions svg{width:16px;height:16px}
@@ -984,11 +986,16 @@ html:not(.has-js) .search-trigger{display:none}
     repeating-radial-gradient(ellipse at 53% 51%,transparent 0 37px,#c7a6ff30 38px 39px,transparent 40px 56px);
   mask-image:radial-gradient(ellipse,#000 38%,transparent 74%);
 }
-.hero-atmosphere::before,.hero-atmosphere::after{
+.hero-orbits{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 72% 28%,#e8dbff 0 2px,#a78bd9 3px,transparent 12px),
+    radial-gradient(circle at 33% 70%,#deebff 0 1px,#8da7df 2px,transparent 8px);
+}
+.hero-orbits::before,.hero-orbits::after{
   content:'';position:absolute;inset:32% 10%;border:1px solid #dccaff9c;border-radius:50%;
   box-shadow:0 0 24px #baa0ff40,inset 0 0 18px #baa0ff30;transform:rotate(-31deg);
 }
-.hero-atmosphere::after{inset:27% 16%;border-color:#a9bfff82;transform:rotate(39deg)}
+.hero-orbits::after{inset:27% 16%;border-color:#a9bfff82;transform:rotate(39deg)}
 .journey-progress{
   position:absolute;inset:auto 0 0;height:2px;pointer-events:none;
   background:linear-gradient(90deg,#8a70cf,#d7c7ff 62%,#a1befa);
@@ -1020,6 +1027,11 @@ html:not(.has-js) .search-trigger{display:none}
   mask-image:radial-gradient(ellipse,#000 18%,transparent 69%);
 }
 .journey-chapter.page-skills .capability-card{transform-origin:center bottom}
+.hero-actions svg,.journey-chapter .capability-icon{transition:transform .25s var(--ease)}
+@media(hover:hover) and (pointer:fine){
+  .hero-actions .button:hover svg{transform:translate(2px,-2px)}
+  .journey-chapter .capability-card:hover .capability-icon{transform:translateY(-3px) rotate(-6deg)}
+}
 html.motion-off{scroll-behavior:auto}
 .motion-off .journey-progress{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.journey-progress{display:none}}

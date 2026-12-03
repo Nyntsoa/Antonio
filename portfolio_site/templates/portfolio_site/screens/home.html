@@ -1,12 +1,15 @@
 <section class="hero home-hero" id="home" tabindex="-1" aria-labelledby="home-title">
-  <div class="hero-atmosphere" data-hero-atmosphere aria-hidden="true"></div>
+  <div class="hero-atmosphere" data-hero-atmosphere aria-hidden="true"><div class="hero-orbits" data-hero-orbits></div></div>
   <div class="hero-content">
-    <p class="hero-name" data-hero-intro>{{ site_profile.name }} <span aria-hidden="true">·</span> {{ site_profile.location|default:'Madagascar' }}</p>
-    <h1 id="home-title" data-hero-intro>Développeur <span>web full stack.</span></h1>
+    <p class="hero-name" data-hero-name>{{ site_profile.name }} <span aria-hidden="true">·</span> {{ site_profile.location|default:'Madagascar' }}</p>
+    <h1 id="home-title">
+      <span class="hero-title-line"><span data-hero-line>Développeur</span></span>
+      <span class="hero-title-line hero-title-accent"><span data-hero-line>web full stack.</span></span>
+    </h1>
     <p class="hero-description" data-hero-intro>Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
-    <div class="hero-actions" data-hero-intro>
-      <a class="button button-accent" href="{% url 'project_list' %}">Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
-      <a class="button" href="{% url 'contact' %}">Me contacter</a>
+    <div class="hero-actions">
+      <a class="button button-accent" href="{% url 'project_list' %}" data-hero-intro>Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
+      <a class="button" href="{% url 'contact' %}" data-hero-intro>Me contacter</a>
     </div>
   </div>
 </section>
