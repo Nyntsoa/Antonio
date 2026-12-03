@@ -605,13 +605,21 @@ html{scroll-padding-top:155px}
 .demo-device{--demo-width:900px;width:min(100%,var(--demo-width));margin-inline:auto;container-type:inline-size;border:1px solid #777061;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #0007}
 .demo-device[data-demo-device="tablet"]{--demo-width:580px}
 .demo-device[data-demo-device="mobile"]{--demo-width:375px}
-[data-demo-palette="olive"]{--demo-accent:#324737;--demo-paper:#f3efe4}
-[data-demo-palette="clay"]{--demo-accent:#94452f;--demo-paper:#f9ede4}
-[data-demo-palette="lagoon"]{--demo-accent:#205b63;--demo-paper:#eaf2ee}
-[data-demo-palette="wine"]{--demo-accent:#763649;--demo-paper:#f8edf0}
-.demo-site{--demo-radius:14px;--demo-space:20px;background:var(--demo-paper);color:#231d17}
+[data-demo-theme="light"]{
+  --demo-paper:#f3efe4;--demo-panel:#fbf8f0;--demo-ink:#231d17;--demo-muted:#5e5145;
+  --demo-accent:#324737;--demo-on-accent:#fff;--demo-line:#d4c8b7;
+}
+[data-demo-theme="dark"]{
+  --demo-paper:#181711;--demo-panel:#25231a;--demo-ink:#f7f0dd;--demo-muted:#d0c4aa;
+  --demo-accent:#e5b76f;--demo-on-accent:#261a0c;--demo-line:#514634;
+}
+[data-demo-theme="professional"]{
+  --demo-paper:#edf2f7;--demo-panel:#f9fbfd;--demo-ink:#192736;--demo-muted:#465869;
+  --demo-accent:#25476b;--demo-on-accent:#fff;--demo-line:#c9d4df;
+}
+.demo-site{--demo-radius:14px;--demo-space:20px;background:var(--demo-paper);color:var(--demo-ink)}
 .demo-site :focus-visible{outline-color:var(--demo-accent);outline-offset:3px}
-.demo-site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px var(--demo-space);border-bottom:1px solid #241d1726}
+.demo-site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px var(--demo-space);background:var(--demo-panel);border-bottom:1px solid var(--demo-line)}
 .demo-wordmark{font:600 clamp(22px,4.2cqw,36px)/1.1 Georgia,serif;letter-spacing:-.055em;color:var(--demo-accent)}
 .demo-site-header nav{display:flex;gap:2px}
 .demo-site-header button{min-height:44px;padding:6px 10px;border:0;border-radius:var(--demo-radius);font-size:12px}
@@ -622,29 +630,28 @@ html{scroll-padding-top:155px}
 .demo-page-copy{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .demo-kicker{color:var(--demo-accent);font-size:12px;font-weight:700}
 .demo-page h3{margin-top:6px;font:400 clamp(24px,5.4cqw,44px)/1.06 Georgia,serif;letter-spacing:-.045em}
-.demo-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 13px;border:0;border-radius:var(--demo-radius);background:var(--demo-accent);color:white;font-size:12px;font-weight:600;text-align:center}
+.demo-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 13px;border:0;border-radius:var(--demo-radius);background:var(--demo-accent);color:var(--demo-on-accent);font-size:12px;font-weight:600;text-align:center}
 .demo-action:hover{filter:brightness(1.12)}
 .demo-menu{min-height:clamp(280px,34vw,420px);align-content:start}
-.demo-menu .demo-page-copy p:not(.demo-kicker){margin-top:10px;font-size:14px}
+.demo-menu .demo-page-copy p:not(.demo-kicker){margin-top:10px;color:var(--demo-muted);font-size:14px}
 .demo-menu-categories{display:grid;gap:8px}
-.demo-menu-categories details{border:1px solid #241d1740;border-radius:var(--demo-radius);padding:0 14px}
+.demo-menu-categories details{border:1px solid var(--demo-line);border-radius:var(--demo-radius);background:var(--demo-panel);padding:0 14px}
 .demo-menu-categories summary{min-height:44px;padding-block:10px;color:var(--demo-accent);font-weight:700;cursor:pointer}
-.demo-menu-categories p{padding-bottom:12px;font-size:14px}
+.demo-menu-categories p{padding-bottom:12px;color:var(--demo-muted);font-size:14px}
 .demo-inspector,.demo-code{min-width:0;padding:clamp(16px,2.2vw,28px);border-left:1px solid #34312c}
 .demo-inspector h3,.demo-code h3{font-size:16px;font-weight:650;letter-spacing:-.01em}
 .demo-form{display:grid;gap:14px;margin-top:16px}
 .demo-form fieldset{min-width:0}
 .demo-form legend{margin-bottom:6px;color:#ddd4c6;font-size:13px}
-.demo-options,.demo-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #3d3830;border-radius:10px;background:#1e1b17}
-.demo-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
+.demo-options,.demo-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #3d3830;border-radius:10px;background:#1e1b17}
 .demo-form label{position:relative;cursor:pointer}
 .demo-form input{position:absolute;width:1px;height:1px;opacity:0}
 .demo-form label span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:4px 2px;border-radius:7px;color:#d7cdbd;font-size:12px;text-align:center}
 .demo-form label:hover span{background:#343029}
 .demo-form input:checked+span{background:#e9ddc7;color:#251e16;font-weight:650}
 .demo-form input:focus-visible+span{outline:2px solid #e9ddc7;outline-offset:2px}
-.demo-swatches label span{flex-direction:column;min-height:58px;font-size:11px}
-.demo-swatches i{width:18px;height:18px;border-radius:50%;background:var(--demo-accent);border:1px solid #ffffff70}
+.demo-themes label span{flex-direction:column;min-height:58px;font-size:11px}
+.demo-themes i{width:29px;height:19px;border:1px solid #ffffff70;border-radius:5px;background:linear-gradient(115deg,var(--demo-paper) 50%,var(--demo-accent) 51%)}
 .demo-code{border-top:1px solid #34312c}
 .demo-code-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .demo-code button{flex-shrink:0;min-height:44px;padding:4px 10px;border:1px solid #4b4235;border-radius:8px;font-size:12px}
@@ -656,7 +663,7 @@ html{scroll-padding-top:155px}
   .demo-stage{grid-row:auto}
   .demo-inspector,.demo-code{border-left:0;border-top:1px solid #34312c}
 }
-@media(max-width:370px){.demo-options span{font-size:11px}.demo-swatches label span{font-size:10px}}
+@media(max-width:370px){.demo-options span{font-size:11px}.demo-themes label span{font-size:10px}}
 .project-catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:45px 22px}
 .project-catalogue .project-preview{aspect-ratio:1.6;border:1px solid #303030;border-radius:18px}
 .project-catalogue .project-info{padding:20px 7px 0}

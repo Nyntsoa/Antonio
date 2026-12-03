@@ -182,7 +182,7 @@
     function updateDemo() {
       const { elements } = settings;
       device.dataset.demoDevice = elements.device.value;
-      site.dataset.demoPalette = elements.palette.value;
+      site.dataset.demoTheme = elements.theme.value;
       site.style.setProperty('--demo-radius', elements.radius.value);
       site.style.setProperty('--demo-space', elements.spacing.value);
       const selectedDevice = settings.querySelector('input[name="device"]:checked');
@@ -190,7 +190,7 @@
 
       const theme = getComputedStyle(site);
       const maxWidth = getComputedStyle(device).getPropertyValue('--demo-width').trim();
-      const declarations = ['accent', 'paper', 'radius', 'space'].map(name => {
+      const declarations = ['paper', 'panel', 'ink', 'muted', 'accent', 'on-accent', 'line', 'radius', 'space'].map(name => {
         const property = `--demo-${name}`;
         return `  ${property}: ${theme.getPropertyValue(property).trim()};`;
       });
