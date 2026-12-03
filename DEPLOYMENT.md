@@ -11,7 +11,7 @@ Copiez `.env.example` dans l’environnement du fournisseur et configurez au min
 - `DATABASE_URL=postgresql://...` : URL PostgreSQL poolée pour le trafic du site sur Vercel.
 - `DATABASE_URL_UNPOOLED=postgresql://...` : URL directe PostgreSQL, sans pooler, utilisée par le script de build Vercel pour appliquer les migrations.
 - `SECURE_SSL_REDIRECT=True` si le HTTPS est correctement transmis au serveur Django.
-- Variables SMTP : `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS=True`, `DEFAULT_FROM_EMAIL` et `CONTACT_NOTIFY_EMAIL`.
+- Pour Gmail, renseignez `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587` et `EMAIL_USE_TLS=True`. Utilisez `antonyntsoa@gmail.com` pour `EMAIL_HOST_USER`, `DEFAULT_FROM_EMAIL` et `CONTACT_NOTIFY_EMAIL`. Stockez le mot de passe d’application Google dans la variable secrète `EMAIL_HOST_PASSWORD` de l’hébergeur.
 
 Ne commitez jamais `.env`. Utilisez le gestionnaire de secrets du fournisseur en production. La configuration sécurise les cookies, active HSTS et désactive `DEBUG` lorsque l’environnement le demande. Si TLS est terminé sur un proxy, configurez aussi celui-ci pour transmettre correctement `X-Forwarded-Proto` avant d’activer la redirection HTTPS.
 
@@ -43,7 +43,7 @@ Après le déploiement, lorsque le stockage persistant des médias est monté, l
 
 ## PostgreSQL et email
 
-Une variable `DATABASE_URL` PostgreSQL remplace automatiquement SQLite. Gardez une base distincte par environnement et exécutez les migrations pendant le déploiement. Sur Vercel, les migrations de production s'exécutent via `pyproject.toml` avec l'URL directe `DATABASE_URL_UNPOOLED`. Configurez SMTP avec TLS, un expéditeur autorisé par le fournisseur email et une adresse de notification contrôlée. En local, l'absence de `EMAIL_HOST` utilise le backend console.
+Une variable `DATABASE_URL` PostgreSQL remplace automatiquement SQLite. Gardez une base distincte par environnement et exécutez les migrations pendant le déploiement. Sur Vercel, les migrations de production s'exécutent via `pyproject.toml` avec l'URL directe `DATABASE_URL_UNPOOLED`. Les messages de contact sont enregistrés dans l’administration, y compris lorsque SMTP est indisponible.
 
 ## Après mise en ligne
 

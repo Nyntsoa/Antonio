@@ -1,7 +1,9 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,6 +13,8 @@ from .forms import ContactForm
 from .models import Project, Service, Skill, SiteProfile
 from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, navigation, skill_groups
 from .project_cases import case_content
+
+logger = logging.getLogger(__name__)
 
 def public_page_cache(view):
     """Cache public portfolio pages briefly in browsers and longer at the edge."""
@@ -114,14 +118,32 @@ def contact_submit(request):
     cache.set(key, cache.get(key, 0) + 1, 3600)
     if form.is_valid():
         message = form.save()
-        profile = SiteProfile.objects.first()
-        recipient = settings.CONTACT_NOTIFY_EMAIL or (profile.email if profile else "")
-        if recipient:
+        recipient = settings.CONTACT_NOTIFY_EMAIL
+        if not recipient:
+            profile = SiteProfile.objects.first()
+            recipient = profile.email if profile else ""
+
+        feedback = "Merci, votre message a bien été enregistré."
+        if recipient and settings.EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend":
             body = f"De : {message.name} <{message.email}>\n\n{message.message}"
-            send_mail(f"Portfolio — {message.subject}", body, settings.DEFAULT_FROM_EMAIL, [recipient], fail_silently=True)
+            subject = " ".join(message.subject.splitlines())
+            notification = EmailMessage(
+                subject=f"Portfolio — {subject}",
+                body=body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[recipient],
+                reply_to=[message.email],
+            )
+            try:
+                if notification.send():
+                    feedback = "Merci, votre message a bien été transmis."
+                else:
+                    logger.warning("Contact notification was not sent for message %s", message.pk)
+            except OSError as error:
+                logger.warning("Contact notification failed for message %s (%s)", message.pk, type(error).__name__)
         if wants_json:
-            return JsonResponse({"ok": True, "message": "Merci, votre message a bien été envoyé. Je vous répondrai dès que possible."})
-        messages.success(request, "Merci, votre message a bien été envoyé. Je vous répondrai dès que possible.")
+            return JsonResponse({"ok": True, "message": feedback})
+        messages.success(request, feedback)
         return redirect("contact")
     if wants_json:
         return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)

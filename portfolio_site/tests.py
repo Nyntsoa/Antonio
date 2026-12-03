@@ -1,4 +1,8 @@
+from smtplib import SMTPException
+from unittest.mock import patch
+
 from django.core.cache import cache
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from .models import Category, ContactMessage, Project, Service
@@ -138,6 +142,7 @@ class PortfolioPagesTests(TestCase):
         self.assertContains(response, '<html')
         self.assertEqual(self.client.get(self.draft.get_absolute_url(), {"fragment": "1"}).status_code, 404)
 
+    @override_settings(CONTACT_NOTIFY_EMAIL="antonyntsoa@gmail.com")
     def test_contact_json_validation_and_delivery(self):
         url = reverse("contact_submit")
         response = self.client.post(url, {"name": "Test"}, HTTP_ACCEPT="application/json")
@@ -150,6 +155,21 @@ class PortfolioPagesTests(TestCase):
         }, HTTP_ACCEPT="application/json")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["ok"])
+        self.assertEqual(ContactMessage.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["antonyntsoa@gmail.com"])
+        self.assertEqual(mail.outbox[0].reply_to, ["samira@example.com"])
+        self.assertIn("transmis", response.json()["message"])
+
+    @override_settings(CONTACT_NOTIFY_EMAIL="antonyntsoa@gmail.com")
+    def test_contact_saves_message_when_smtp_fails(self):
+        with patch("portfolio_site.views.EmailMessage.send", side_effect=SMTPException), self.assertLogs("portfolio_site.views", level="WARNING"):
+            response = self.client.post(reverse("contact_submit"), {
+                "name": "Samira", "email": "samira@example.com", "subject": "Projet web",
+                "message": "Bonjour, je souhaite discuter de mon prochain projet web.",
+            }, HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("enregistré", response.json()["message"])
         self.assertEqual(ContactMessage.objects.count(), 1)
 
     def test_contact_json_rate_limit_and_honeypot(self):
