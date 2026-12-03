@@ -883,7 +883,7 @@ html:not(.has-js) .search-trigger{display:none}
   --hero-inset:clamp(34px,5vw,72px);
   justify-content:flex-start;max-width:none;min-height:max(350px,calc(100svh - var(--header-height)));
   padding-block:var(--hero-inset);
-  padding-inline:max(var(--hero-inset),calc((100% - var(--content-max)) / 2 + var(--hero-inset)));
+  padding-inline:max(var(--side),calc((100% - var(--content-max)) / 2 + clamp(18px,2.4vw,34px)));
   text-align:left;border-bottom:1px solid var(--line);
   background:radial-gradient(ellipse at 94% 59%,#392e50,transparent 66%),var(--panel);
 }
