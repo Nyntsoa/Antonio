@@ -543,6 +543,7 @@ html{scroll-padding-top:155px}
 .space-rail a[aria-current]>span{color:#555}
 .space-rail a:focus-visible{outline-offset:-3px}
 .multipage-page{padding-top:24px;min-height:65vh}
+.page-about{padding-bottom:clamp(24px,4vw,48px)}
 .breadcrumbs{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;padding:5px 5px 30px;flex-wrap:wrap}
 .breadcrumbs a:hover{color:#fff}
 .breadcrumbs>span[aria-current]{color:var(--ink)}
