@@ -43,8 +43,6 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
         "project": project,
         "screen_template": f"portfolio_site/pages/{screen}.html",
     }
-    if screen == "home":
-        context["demo_project"] = next((item for item in all_projects if item.slug == "tsarakaly"), None)
     if project:
         project_index = next(i for i, item in enumerate(all_projects) if item.pk == project.pk)
         context.update(case_content(project))
