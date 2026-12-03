@@ -51,8 +51,8 @@
   }, context => {
     const {motion, wide} = context.conditions;
     if (!motion) return;
-    const portrait = journey.querySelector('.hero-portrait');
     const hero = journey.querySelector('#home');
+    const atmosphere = hero.querySelector('[data-hero-atmosphere]');
     const progress = header.querySelector('[data-journey-progress]');
     const backgrounds = journey.querySelectorAll('[data-journey-atmosphere]');
     const skills = journey.querySelectorAll('[data-journey-card]');
@@ -60,17 +60,16 @@
     if (scrollY < 100 && (!location.hash || location.hash === '#home')) {
       gsap.timeline({defaults: {ease: 'power3.out'}})
         .from(journey.querySelectorAll('[data-hero-intro]'), {y: 32, opacity: 0, duration: .78, stagger: .09, clearProps: 'transform,opacity'})
-        .from(portrait, {y: 38, rotate: wide ? 6 : 0, scale: .9, opacity: 0, duration: 1, clearProps: 'transform,opacity'}, .12);
+        .from(atmosphere, {opacity: 0, duration: 1.2, clearProps: 'opacity'}, .12);
     }
 
     gsap.fromTo(progress, {scaleX: 0}, {
       scaleX: 1, ease: 'none', scrollTrigger: {trigger: journey, start: 0, end: 'bottom center', scrub: .36},
     });
-    gsap.timeline({
-      defaults: {ease: 'none'}, scrollTrigger: {trigger: hero, start: 'top top', end: 'bottom top', scrub: .65},
-    })
-      .to(hero.querySelector('[data-hero-atmosphere]'), {xPercent: -24, yPercent: 22, scale: 1.42, rotate: 28}, 0)
-      .to(portrait.querySelector('img'), {yPercent: -6, scale: 1.14}, 0);
+    gsap.to(atmosphere, {
+      xPercent: -14, yPercent: 15, scale: 1.22, rotate: 28, ease: 'none',
+      scrollTrigger: {trigger: hero, start: 'top top', end: 'bottom top', scrub: .65},
+    });
     backgrounds.forEach((background, index) => {
       gsap.fromTo(background, {xPercent: index ? -21 : 19, yPercent: -18, rotate: -18, scale: .8}, {
         xPercent: index ? 18 : -13, yPercent: 29, rotate: 32, scale: 1.25, ease: 'none',
