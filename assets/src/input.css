@@ -603,7 +603,10 @@ html{scroll-padding-top:155px}
 .demo-stage-heading [data-demo-size]{color:#bdad96}
 .demo-device{--demo-width:900px;width:min(100%,var(--demo-width));margin-inline:auto;container-type:inline-size;border:1px solid #777061;border-radius:18px;overflow:hidden;box-shadow:0 20px 55px #0007}
 .demo-device[data-demo-device="tablet"]{--demo-width:580px}
-.demo-device[data-demo-device="mobile"]{--demo-width:375px}
+.demo-device[data-demo-device="mobile"]{--demo-width:402px;--demo-ratio:402 / 874;position:relative;aspect-ratio:var(--demo-ratio)}
+.demo-device[data-demo-device="mobile"] .demo-site{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto}
+.demo-device[data-demo-device="mobile"] .demo-site-header,.demo-device[data-demo-device="mobile"] .demo-site-footer{flex-shrink:0}
+.demo-device[data-demo-device="mobile"] .demo-site-footer{margin-top:auto}
 [data-demo-theme="light"]{
   --demo-paper:#f3efe4;--demo-panel:#fbf8f0;--demo-ink:#231d17;--demo-muted:#5e5145;
   --demo-accent:#324737;--demo-on-accent:#fff;--demo-line:#d4c8b7;
