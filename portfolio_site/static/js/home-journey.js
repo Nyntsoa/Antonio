@@ -57,6 +57,7 @@
     const hero = journey.querySelector('#home');
     const atmosphere = hero.querySelector('[data-hero-atmosphere]');
     const orbits = hero.querySelector('[data-hero-orbits]');
+    const keywords = hero.querySelector('[data-hero-keywords]');
     const progress = header.querySelector('[data-journey-progress]');
     const backgrounds = journey.querySelectorAll('[data-journey-atmosphere]');
     const skills = journey.querySelectorAll('[data-journey-card]');
@@ -90,11 +91,15 @@
     gsap.fromTo(progress, {scaleX: 0}, {
       scaleX: 1, ease: 'none', scrollTrigger: {trigger: journey, start: 0, end: 'bottom center', scrub: .24},
     });
-    gsap.to(atmosphere, {
-      xPercent: wide ? -17 : -7, yPercent: wide ? 20 : 9, scale: wide ? 1.26 : 1.1,
-      rotate: wide ? 33 : 12, ease: 'none',
+    const heroScroll = gsap.timeline({
+      defaults: {ease: 'none'},
       scrollTrigger: {trigger: hero, start: 'top top', end: 'bottom top', scrub: .48},
     });
+    heroScroll.to(atmosphere, {
+      xPercent: wide ? -17 : -7, yPercent: wide ? 20 : 9, scale: wide ? 1.26 : 1.1,
+      rotate: wide ? 33 : 12,
+    }, 0);
+    if (keywords) heroScroll.to(keywords, {y: wide ? 42 : 14, opacity: .35}, 0);
     backgrounds.forEach((background, index) => {
       gsap.fromTo(background, {xPercent: index ? -21 : 19, yPercent: -18, rotate: -18, scale: .8}, {
         xPercent: index ? 18 : -13, yPercent: 29, rotate: 32, scale: 1.25, ease: 'none',

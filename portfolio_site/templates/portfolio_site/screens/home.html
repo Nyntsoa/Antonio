@@ -11,5 +11,10 @@
       <a class="button button-accent" href="{% url 'project_list' %}" data-hero-intro>Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
       <a class="button" href="{% url 'contact' %}" data-hero-intro>Me contacter</a>
     </div>
+    {% if hero_keywords %}
+    <ul class="hero-keywords" data-hero-keywords aria-hidden="true">
+      {% for keyword in hero_keywords %}<li><span>{{ keyword }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
   </div>
 </section>
