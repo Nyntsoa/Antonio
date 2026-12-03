@@ -2,18 +2,18 @@ from django.urls import reverse
 
 SCREEN_DEFINITIONS = [
     ('home', 'Accueil'),
-    ('project_list', 'Projets'),
-    ('skills', 'Compétences'),
     ('about', 'À propos'),
+    ('skills', 'Compétences'),
+    ('project_list', 'Projets'),
     ('contact', 'Contact'),
 ]
 SCREEN_LABELS = dict(SCREEN_DEFINITIONS)
+HOME_SECTIONS = {'home', 'about', 'skills'}
 
 PAGE_DESCRIPTIONS = {
     'home': 'AMBININTSOA Antonio, développeur web à Madagascar. Découvrez ses sites vitrines et plateformes web, pensés pour le mobile et l’ordinateur.',
     'project_list': 'Découvrez les réalisations web d’Antonio dans la restauration, le commerce en ligne et le tourisme, avec les fonctionnalités et les captures des sites.',
     'skills': 'Les compétences full stack d’AMBININTSOA Antonio, des interfaces web et des API Django au déploiement et au travail en équipe.',
-    'about': 'Le parcours d’AMBININTSOA Antonio, développeur web en alternance chez Befiana Platform et étudiant à l’ESTI Antanimena.',
     'contact': 'Contactez AMBININTSOA Antonio pour discuter d’un projet web, proposer une collaboration ou poser une question sur ses réalisations.',
 }
 
@@ -48,7 +48,15 @@ EXPERIENCES = [
 
 
 def navigation():
-    return [{'key': key, 'label': label, 'url': reverse(key)} for key, label in SCREEN_DEFINITIONS]
+    return [
+        {'key': key, 'label': label, 'url': home_section_url(key), 'anchor': key}
+        if key in HOME_SECTIONS else {'key': key, 'label': label, 'url': reverse(key)}
+        for key, label in SCREEN_DEFINITIONS
+    ]
+
+
+def home_section_url(anchor):
+    return f'{reverse("home")}#{anchor}'
 
 
 def skill_groups(skills):

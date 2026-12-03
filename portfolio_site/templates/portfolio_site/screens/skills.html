@@ -1,7 +1,7 @@
 {% load static %}
-<section class="section skills-section" id="skills" aria-labelledby="skills-title">
-  <header class="skills-heading" data-reveal>
-    <h1 id="skills-title">Compétences</h1>
+<section class="section skills-section" id="skills" tabindex="-1" aria-labelledby="skills-title">
+  <header class="skills-heading journey-heading" data-journey-heading>
+    <h2 id="skills-title">Compétences</h2>
     <p>Je développe des interfaces responsives, des API et des applications web que je peux accompagner jusqu’à leur mise en ligne.</p>
   </header>
   {% if skill_groups %}
@@ -12,10 +12,10 @@
   {% static 'portfolio_site/icons/skill-brands.svg' as skill_brands %}
   <div class="capability-grid">
     {% for group in skill_groups %}
-    <article class="capability-card feature-panel" id="skills-{{ group.key }}" aria-labelledby="skills-title-{{ group.key }}" tabindex="-1" data-reveal>
+    <article class="capability-card feature-panel" id="skills-{{ group.key }}" aria-labelledby="skills-title-{{ group.key }}" tabindex="-1" data-journey-card>
       <header class="capability-copy">
         <span class="capability-icon">{% include 'portfolio_site/includes/icon.html' with icon=group.icon %}</span>
-        <h2 id="skills-title-{{ group.key }}">{{ group.name }}</h2>
+        <h3 id="skills-title-{{ group.key }}">{{ group.name }}</h3>
       </header>
       <ul class="skill-list" role="list">
         {% for skill in group.skills %}

@@ -3,7 +3,7 @@
   const root = document.documentElement;
   root.classList.add('has-js');
   const gsap = window.gsap;
-  const legacySpaces = {laboratoire:'/projets/',matieres:'/projets/',interfaces:'/projets/',photographie:'/a-propos/#portrait',project_list:'/projets/',skills:'/competences/',about:'/a-propos/',experience:'/a-propos/#experience',contact:'/contact/',faq:'/contact/',methode:'/competences/'};
+  const legacySpaces = {laboratoire:'/projets/',matieres:'/projets/',interfaces:'/projets/',photographie:'/#portrait',project_list:'/projets/',contact:'/contact/',faq:'/contact/',methode:'/#skills'};
   if (location.pathname === '/' && legacySpaces[location.hash.slice(1)]) {
     location.replace(legacySpaces[location.hash.slice(1)]);
     return;

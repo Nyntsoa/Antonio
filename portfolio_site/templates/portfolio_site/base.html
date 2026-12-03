@@ -16,13 +16,18 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/vendor/gsap.min.js' %}" defer></script>
   <script src="{% static 'js/site.js' %}" defer></script>
+  {% if active_screen == 'home' %}
+  <script src="{% static 'js/vendor/ScrollTrigger.min.js' %}" defer></script>
+  <script src="{% static 'js/home-journey.js' %}" defer></script>
+  {% endif %}
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="site-header app-header">
     <a class="brand" href="{% url 'home' %}" aria-label="Antonio — Accueil">antonio<span>.</span></a>
-    <nav class="space-rail" aria-label="Navigation principale"><div class="space-rail-track">{% for item in navigation %}<a href="{{ item.url }}" {% if active_screen == item.key %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</div></nav>
+    <nav class="space-rail" aria-label="Navigation principale"><div class="space-rail-track">{% for item in navigation %}<a href="{{ item.url }}" {% if item.anchor %}data-home-anchor="{{ item.anchor }}"{% endif %} {% if active_screen == item.key %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</div></nav>
     <div class="header-actions"><button class="search-trigger" type="button" data-open-search aria-label="Rechercher dans le portfolio">{% include 'portfolio_site/includes/icon.html' with icon='search' %}<kbd>/</kbd></button></div>
+    {% if active_screen == 'home' %}<div class="journey-progress" data-journey-progress aria-hidden="true"></div>{% endif %}
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="site-footer {% if active_screen != 'home' %}footer-compact{% endif %}">
@@ -34,8 +39,8 @@
       <div class="footer-column">
         <h2>Portfolio</h2>
         <a href="{% url 'project_list' %}">Projets</a>
-        <a href="{% url 'skills' %}">Compétences</a>
-        <a href="{% url 'about' %}">À propos</a>
+        <a href="{% url 'home' %}#skills">Compétences</a>
+        <a href="{% url 'home' %}#about">À propos</a>
       </div>
       <div class="footer-column">
         <h2>Contact</h2>

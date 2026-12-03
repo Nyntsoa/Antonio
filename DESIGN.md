@@ -2,7 +2,7 @@
 
 ## Navigation et contenu
 
-L’accueil présente Antonio, sa sélection de projets et la maquette interactive. La navigation donne accès au catalogue, aux compétences, au parcours et au contact.
+L’accueil réunit la présentation, le parcours et les compétences dans une seule page. La sélection de projets et la maquette interactive suivent ces sections. Le catalogue et le contact ont leurs propres pages.
 
 Tsarakaly, MADA MARKET, Gilasy et Vakansy Mada disposent de fiches projet avec leurs captures. Les rubriques de chaque fiche suivent les informations renseignées dans l’administration. Les anciennes pages d’expérimentation redirigent vers le catalogue.
 
@@ -15,8 +15,8 @@ Le fond anthracite `#151418` et les surfaces légèrement violacées accompagnen
 ## Interactions
 
 - Recherche insensible aux accents et accessible avec `/` depuis chaque espace. Les résultats ouvrent les URL des pages.
-- Navigation principale persistante, défilable horizontalement sur petit écran. Django rend l’état actif, le fil d’Ariane et les liens précédent et suivant des fiches projet.
-- Le navigateur ouvre les pages directement et gère l’historique et le défilement. GSAP anime les révélations au scroll.
+- La navigation principale relie les trois sections de l’accueil par des ancres. La section visible s’allume au fil de la lecture. Les anciennes adresses de parcours et de compétences redirigent vers les ancres correspondantes.
+- GSAP et ScrollTrigger animent le portrait, les titres, les cartes et les décors au défilement. Les animations respectent la préférence système de mouvement réduit. Le navigateur gère le défilement et l’historique.
 - Pages projet avec navigation par chapitres ; fenêtres natives uniquement pour agrandir les captures de projet.
 - Formulaire Django existant : CSRF, validation serveur, limitation de fréquence, erreurs accessibles et conservation des champs en cas de panne réseau.
 - Animations GSAP et préférence de réduction des animations persistante. Les projets et le formulaire restent accessibles sans JavaScript.

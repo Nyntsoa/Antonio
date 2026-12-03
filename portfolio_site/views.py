@@ -11,7 +11,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from .forms import ContactForm
 from .models import Project, Service, Skill, SiteProfile
-from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, skill_groups
+from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, home_section_url, skill_groups
 from .project_cases import case_content
 
 logger = logging.getLogger(__name__)
@@ -57,9 +57,7 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     elif screen == "home":
         projects = Project.objects.public().select_related("category")
         context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
-    elif screen == "skills":
         context["skill_groups"] = skill_groups(Skill.objects.filter(active=True))
-    elif screen == "about":
         context["experiences"] = EXPERIENCES
     elif screen == "contact":
         context["form"] = form if form is not None else ContactForm()
@@ -73,15 +71,15 @@ def home(request):
     return render_portfolio(request)
 
 def about(request):
-    return render_portfolio(request, "about")
+    return redirect(home_section_url("about"), permanent=True)
 
 
 def skills(request):
-    return render_portfolio(request, "skills")
+    return redirect(home_section_url("skills"), permanent=True)
 
 
 def experience(request):
-    return redirect(reverse('about') + '#experience', permanent=True)
+    return redirect(home_section_url("experience"), permanent=True)
 
 def project_list(request):
     return render_portfolio(request, "project_list")
@@ -104,7 +102,7 @@ def legacy_creative(request, slug=None):
 
 
 def photography(request):
-    return redirect(reverse("about") + "#portrait", permanent=True)
+    return redirect(home_section_url("portrait"), permanent=True)
 
 @public_page_cache
 def services(request):

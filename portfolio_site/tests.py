@@ -22,7 +22,7 @@ class PortfolioPagesTests(TestCase):
         )
 
     def test_main_pages_render(self):
-        for name in ("home", "about", "skills", "project_list", "contact", "legal"):
+        for name in ("home", "project_list", "contact", "legal"):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
         self.assertEqual(self.client.get(reverse("project_detail", args=[self.published.slug])).status_code, 200)
@@ -78,7 +78,7 @@ class PortfolioPagesTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def test_screen_deep_links_are_session_private(self):
-        for name in ("home", "about", "skills", "project_list", "contact"):
+        for name in ("home", "project_list", "contact"):
             with self.subTest(screen=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, f'data-active-screen="{name}"')
@@ -88,15 +88,17 @@ class PortfolioPagesTests(TestCase):
                 else:
                     self.assertNotContains(response, 'data-contact-form')
 
-    def test_pages_render_only_their_own_content(self):
+    def test_home_combines_the_three_sections_without_joining_the_catalogue(self):
         home = self.client.get(reverse('home'))
-        self.assertNotContains(home, 'id="skills"')
-        self.assertNotContains(home, 'id="experience"')
+        anchors = ('home', 'about', 'experience', 'skills')
+        positions = [home.content.index(f'id="{anchor}"'.encode()) for anchor in anchors]
+        self.assertEqual(positions, sorted(positions))
+        self.assertContains(home, 'home-journey.js')
         projects = self.client.get(reverse('project_list'))
         self.assertContains(projects, 'data-project-card')
         self.assertNotContains(projects, 'class="concept-art')
         self.assertNotContains(projects, 'id="home"')
-        self.assertContains(self.client.get(reverse('about')), 'id="experience"')
+        self.assertNotContains(projects, 'home-journey.js')
 
     def test_project_is_an_independent_case_study(self):
         self.published.design_notes = 'Une identité contrastée.'
@@ -119,19 +121,24 @@ class PortfolioPagesTests(TestCase):
             with self.subTest(url=url):
                 self.assertRedirects(self.client.get(url), reverse('project_list'), status_code=301)
                 self.assertNotContains(self.client.get('/sitemap.xml'), url)
-        self.assertRedirects(self.client.get('/photographie/'), reverse('about') + '#portrait', status_code=301)
-        self.assertContains(self.client.get(reverse('about')), 'id="portrait"')
+        self.assertRedirects(self.client.get('/photographie/'), reverse('home') + '#portrait', status_code=301)
+        self.assertContains(self.client.get(reverse('home')), 'id="portrait"')
 
     def test_legacy_urls_redirect_to_canonical_pages(self):
         self.assertRedirects(self.client.get('/realisations/'), reverse('project_list'), status_code=301)
         self.assertRedirects(self.client.get('/realisations/projet-publie/'), self.published.get_absolute_url(), status_code=301)
-        self.assertRedirects(self.client.get(reverse('experience')), reverse('about') + '#experience', status_code=301)
+        self.assertRedirects(self.client.get(reverse('experience')), reverse('home') + '#experience', status_code=301)
+        self.assertRedirects(self.client.get(reverse('about')), reverse('home') + '#about', status_code=301)
+        self.assertRedirects(self.client.get(reverse('skills')), reverse('home') + '#skills', status_code=301)
+        sitemap = self.client.get('/sitemap.xml')
+        self.assertNotContains(sitemap, '/a-propos/')
+        self.assertNotContains(sitemap, '/competences/')
 
     def test_page_metadata_and_search_follow_routes(self):
-        response = self.client.get(reverse('skills'))
-        self.assertContains(response, '<title>Compétences —')
-        self.assertContains(response, '<link rel="canonical" href="http://testserver/competences/">')
-        self.assertContains(response, 'href="/competences/" aria-current="page"')
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, '<link rel="canonical" href="http://testserver/">')
+        self.assertContains(response, 'href="/#skills" data-home-anchor="skills"')
+        self.assertContains(response, 'href="/#skills" data-search-result')
         self.assertNotContains(response, 'href="/interfaces/focus/"')
         self.assertContains(response, f'href="{self.published.get_absolute_url()}" data-search-result')
         self.assertNotContains(response, self.draft.get_absolute_url())

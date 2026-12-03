@@ -1,15 +1,16 @@
-<section class="hero home-hero" id="home" aria-labelledby="home-title">
+<section class="hero home-hero" id="home" tabindex="-1" aria-labelledby="home-title">
+  <div class="hero-atmosphere" data-hero-atmosphere aria-hidden="true"></div>
   <div class="hero-content">
-    <p class="hero-name">{{ site_profile.name }}</p>
-    <h1 id="home-title">Développeur <span>web full stack.</span></h1>
-    <p class="hero-description">Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
-    <div class="hero-actions">
+    <p class="hero-name" data-hero-intro>{{ site_profile.name }}</p>
+    <h1 id="home-title" data-hero-intro>Développeur <span>web full stack.</span></h1>
+    <p class="hero-description" data-hero-intro>Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
+    <div class="hero-actions" data-hero-intro>
       <a class="button button-accent" href="{% url 'project_list' %}">Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
       <a class="button" href="{% url 'contact' %}">Me contacter</a>
     </div>
   </div>
   <figure class="hero-portrait">
-    {% include 'portfolio_site/includes/portrait.html' with priority=True portrait_sizes='(max-width: 720px) 240px, (max-width: 1000px) 43vw, 430px' %}
+    <div class="hero-portrait-image">{% include 'portfolio_site/includes/portrait.html' with priority=True portrait_sizes='(max-width: 720px) 240px, (max-width: 1000px) 43vw, 430px' %}</div>
     <figcaption>{% include 'portfolio_site/includes/icon.html' with icon='location' %} {{ site_profile.location|default:'Madagascar' }}</figcaption>
   </figure>
 </section>

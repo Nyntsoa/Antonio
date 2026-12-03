@@ -1,6 +1,6 @@
 # Portfolio d’AMBININTSOA Antonio
 
-Portfolio Django en français, administrable depuis l’interface Django. Les cinq pages principales partagent une navigation persistante, une palette anthracite et lilas et la typographie Onest. SQLite fonctionne en local et une URL PostgreSQL active la base de production. L’interface utilise des templates Django, Tailwind CSS compilé et JavaScript.
+Portfolio Django en français, administrable depuis l’interface Django. L’accueil réunit la présentation, le parcours et les compétences. Le catalogue et le contact partagent la même navigation, la palette anthracite et lilas et la typographie Onest. SQLite fonctionne en local et une URL PostgreSQL active la base de production. L’interface utilise des templates Django, Tailwind CSS compilé et JavaScript.
 
 ## Prérequis
 
@@ -39,7 +39,7 @@ npm run css:watch
 
 Les images téléversées depuis l’administration génèrent automatiquement des variantes WebP selon leur taille d’affichage. Pour les médias déjà présents, lancez `python manage.py optimize_images` après la mise à jour du code.
 
-Le CSS compilé, GSAP et Onest sont livrés dans le dépôt. `npm run build` copie GSAP depuis la version installée, puis compile le CSS. Relancez la compilation après modification des styles.
+Le CSS compilé, GSAP, ScrollTrigger et Onest sont livrés dans le dépôt. `npm run build` copie les scripts GSAP depuis la version installée, puis compile le CSS. Relancez la compilation après modification des styles.
 
 ## Navigation et aperçu
 

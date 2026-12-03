@@ -1,4 +1,15 @@
-{% include 'portfolio_site/screens/home.html' %}
+<div class="home-journey" data-home-journey>
+  {% include 'portfolio_site/screens/home.html' %}
+  <div class="journey-chapter page-about" data-journey-chapter>
+    <div class="journey-stage" aria-hidden="true"><div class="journey-atmosphere journey-atmosphere-about" data-journey-atmosphere></div></div>
+    {% include 'portfolio_site/screens/about.html' %}
+    {% include 'portfolio_site/screens/experience.html' %}
+  </div>
+  <div class="journey-chapter page-skills" data-journey-chapter>
+    <div class="journey-stage" aria-hidden="true"><div class="journey-atmosphere journey-atmosphere-skills" data-journey-atmosphere></div></div>
+    {% include 'portfolio_site/screens/skills.html' %}
+  </div>
+</div>
 {% if featured_projects %}
 <section class="home-selection" aria-labelledby="selection-title">
   <header class="section-heading"><h2 id="selection-title">Projets sélectionnés</h2><a class="text-link" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a></header>
