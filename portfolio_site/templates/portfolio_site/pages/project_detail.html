@@ -11,7 +11,7 @@
 
   {% if cover_url %}
   <figure class="case-hero" data-reveal>
-    <a href="{{ cover_url }}" data-lightbox data-caption="{{ project.title }} · Accueil">{% include 'portfolio_site/includes/project_image.html' with image_loading='eager' image_sizes='96vw' %}</a>
+    <a href="{{ cover_url }}" data-lightbox data-caption="{{ project.title }} · Accueil">{% include 'portfolio_site/includes/project_image.html' with image_loading='eager' image_sizes='(max-width: 860px) 94vw, 800px' %}</a>
     <figcaption>{{ project.title }} · Accueil</figcaption>
   </figure>
   {% endif %}

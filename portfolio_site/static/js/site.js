@@ -189,19 +189,13 @@
       size.textContent = selectedDevice.closest('label').textContent.trim();
 
       const theme = getComputedStyle(site);
-      const deviceStyle = getComputedStyle(device);
-      const maxWidth = deviceStyle.getPropertyValue('--demo-width').trim();
-      const viewportWidth = deviceStyle.getPropertyValue('--demo-viewport-width').trim();
-      const ratio = deviceStyle.getPropertyValue('--demo-ratio').trim().replace(/\s*\/\s*/, ' / ');
-      const widths = ['100%', maxWidth, viewportWidth].filter(Boolean).join(', ');
-      const deviceDeclarations = [`  width: min(${widths});`];
-      if (ratio) deviceDeclarations.push(`  aspect-ratio: ${ratio};`);
+      const maxWidth = getComputedStyle(device).getPropertyValue('--demo-width').trim();
       const declarations = ['paper', 'panel', 'ink', 'muted', 'accent', 'on-accent', 'line', 'radius', 'space'].map(name => {
         const property = `--demo-${name}`;
         return `  ${property}: ${theme.getPropertyValue(property).trim()};`;
       });
       source.textContent = [
-        '.demo-device {', ...deviceDeclarations, '}',
+        '.demo-device {', `  width: min(100%, ${maxWidth});`, '}',
         '', '.demo-site {', ...declarations, '}',
       ].join('\n');
       copy.textContent = 'Copier le CSS';
