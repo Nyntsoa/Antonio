@@ -9,11 +9,11 @@ SCREEN_DEFINITIONS = [
 ]
 
 PAGE_DESCRIPTIONS = {
-    'home': 'Portfolio d’AMBININTSOA Antonio, développeur web à Madagascar.',
-    'project_list': 'Les projets web d’Antonio, avec des captures et les liens vers les sites.',
-    'skills': 'Les compétences techniques d’AMBININTSOA Antonio.',
-    'about': 'Antonio, étudiant à l’ESTI Antanimena et développeur web en alternance chez Befiana Platform.',
-    'contact': 'Contacter AMBININTSOA Antonio par e-mail ou via le formulaire.',
+    'home': 'AMBININTSOA Antonio, développeur web à Madagascar. Découvrez ses sites vitrines et plateformes web, pensés pour le mobile et l’ordinateur.',
+    'project_list': 'Découvrez les réalisations web d’Antonio dans la restauration, le commerce en ligne et le tourisme, avec les fonctionnalités et les captures des sites.',
+    'skills': 'Les technologies utilisées par AMBININTSOA Antonio pour le développement web, du frontend au backend et aux bases de données.',
+    'about': 'Le parcours d’AMBININTSOA Antonio, développeur web en alternance chez Befiana Platform et étudiant à l’ESTI Antanimena.',
+    'contact': 'Contactez AMBININTSOA Antonio pour discuter d’un projet web, proposer une collaboration ou poser une question sur ses réalisations.',
 }
 
 SKILL_GROUPS = [
@@ -24,7 +24,7 @@ SKILL_GROUPS = [
 ]
 
 EXPERIENCES = [
-    {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Étudiant en L2'},
+    {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Deuxième année de licence'},
     {'kind': 'Alternance', 'title': 'Befiana Platform', 'role': 'Développeur web'},
 ]
 

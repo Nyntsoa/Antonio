@@ -13,23 +13,13 @@
   let manualMotion = false;
   try { manualMotion = localStorage.getItem('antonio-reduced-motion') === 'true'; } catch (_) {}
   const reduced = () => manualMotion || motionQuery.matches;
-  const motionButton = document.querySelector('.motion-toggle');
   function syncMotion() {
     root.classList.toggle('motion-off', reduced());
-    if (motionButton) {
-      motionButton.textContent = reduced() ? 'Animations : réduites' : 'Animations : activées';
-      motionButton.setAttribute('aria-pressed', String(reduced()));
-    }
     if (reduced() && gsap) {
       gsap.killTweensOf('[data-reveal], #main');
       gsap.set('[data-reveal], #main', {clearProps:'all'});
     }
   }
-  motionButton?.addEventListener('click', () => {
-    manualMotion = !reduced();
-    try { localStorage.setItem('antonio-reduced-motion', String(manualMotion)); } catch (_) {}
-    syncMotion();
-  });
   motionQuery.addEventListener('change', syncMotion);
 
   // Real document navigation: the browser owns URLs, history and scroll restoration.

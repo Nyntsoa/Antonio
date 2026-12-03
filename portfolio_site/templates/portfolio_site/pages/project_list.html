@@ -1,3 +1,6 @@
-<header class="page-intro" data-reveal><h1>Projets web</h1></header>
+<header class="page-intro" data-reveal>
+  <h1>Projets web</h1>
+  <p class="page-lead">Découvrez mon rôle et les fonctionnalités développées pour des projets de restauration, de commerce en ligne et de tourisme.</p>
+</header>
 <div class="catalogue-toolbar"><p>{{ projects|length }} réalisation{{ projects|length|pluralize }}{% if selected_category %} dans cette catégorie{% endif %}</p><nav class="catalogue-filters" aria-label="Filtrer les réalisations"><a href="{% url 'project_list' %}" {% if not selected_category %}aria-current="true"{% endif %}>Toutes</a>{% for category in categories %}<a href="{% url 'project_list' %}?category={{ category.slug }}" {% if selected_category == category.slug %}aria-current="true"{% endif %}>{{ category.name }}</a>{% endfor %}</nav></div>
 <div class="project-catalogue">{% for project in projects %}{% include 'portfolio_site/includes/project_card.html' %}{% empty %}<p class="empty-message">Aucune réalisation dans cette catégorie. <a href="{% url 'project_list' %}">Voir tous les projets →</a></p>{% endfor %}</div>
