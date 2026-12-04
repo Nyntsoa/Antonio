@@ -2,24 +2,27 @@
   'use strict';
   const root = document.documentElement;
   root.classList.add('has-js');
-  const gsap = window.gsap;
   const legacySpaces = {laboratoire:'/projets/',matieres:'/projets/',interfaces:'/projets/',photographie:'/#portrait',project_list:'/projets/',contact:'/contact/',faq:'/contact/',methode:'/#skills'};
   if (location.pathname === '/' && legacySpaces[location.hash.slice(1)]) {
     location.replace(legacySpaces[location.hash.slice(1)]);
     return;
   }
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-  let manualMotion = false;
-  try { manualMotion = localStorage.getItem('antonio-reduced-motion') === 'true'; } catch (_) {}
-  const reduced = () => manualMotion || motionQuery.matches;
+  const hero = document.querySelector('.home-hero');
   function syncMotion() {
-    root.classList.toggle('motion-off', reduced());
-    if (reduced() && gsap) {
-      gsap.killTweensOf('[data-reveal]');
-      gsap.set('[data-reveal]', {clearProps:'all'});
-    }
+    let savedPreference = false;
+    try { savedPreference = localStorage.getItem('antonio-reduced-motion') === 'true'; } catch (_) {}
+    root.classList.toggle('motion-off', savedPreference || motionQuery.matches);
+    if (!root.classList.contains('motion-off')) return;
+    hero?.classList.remove('is-entering');
+    document.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
   }
+  syncMotion();
   motionQuery.addEventListener('change', syncMotion);
+  window.addEventListener('pageshow', syncMotion);
+  window.addEventListener('storage', event => {
+    if (event.key === 'antonio-reduced-motion' || event.key === null) syncMotion();
+  });
 
   const rail = document.querySelector('.space-rail-track');
   const activeSpace = rail?.querySelector('[aria-current=page]');
@@ -112,16 +115,44 @@
   }));
   document.querySelector('[data-close-image]')?.addEventListener('click',()=>imageDialog.close());
 
-  syncMotion();
-  if (gsap && 'IntersectionObserver' in window) {
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+  if (hero && scrollY === 0 && (!location.hash || location.hash === '#home')
+      && navigationType !== 'back_forward' && !hero.matches(':focus-within')
+      && !root.classList.contains('motion-off')) {
+    hero.classList.add('is-entering');
+    hero.addEventListener('focusin', () => hero.classList.remove('is-entering'), {once: true});
+    hero.addEventListener('animationend', event => {
+      if (event.target.matches('.hero-actions')) hero.classList.remove('is-entering');
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    let initial = true;
     const revealObserver = new IntersectionObserver(entries => {
+      const anchor = document.querySelector(':target');
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        revealObserver.unobserve(entry.target);
-        if (!reduced()) gsap.fromTo(entry.target,{y:18,opacity:.35},{y:0,opacity:1,duration:.65,ease:'power3.out',clearProps:'all'});
+        const element = entry.target;
+        revealObserver.unobserve(element);
+        if (initial || root.classList.contains('motion-off') || element.matches(':focus-within')
+            || (anchor && (element.contains(anchor) || anchor.contains(element)))) return;
+        element.classList.add('is-revealing');
       });
-    }, {threshold:.06});
-    document.querySelectorAll('[data-reveal]').forEach(element=>revealObserver.observe(element));
+      initial = false;
+    });
+    document.querySelectorAll('[data-reveal]').forEach(element => revealObserver.observe(element));
+    document.addEventListener('animationend', event => {
+      if (event.animationName === 'content-reveal') event.target.classList.remove('is-revealing');
+    });
+    document.addEventListener('focusin', event => {
+      event.target.closest('.is-revealing')?.classList.remove('is-revealing');
+    });
+    window.addEventListener('hashchange', () => {
+      const anchor = document.querySelector(':target');
+      if (!anchor) return;
+      anchor.closest('.is-revealing')?.classList.remove('is-revealing');
+      anchor.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
+    });
   }
 
   const demo = document.querySelector('[data-project-demo]');

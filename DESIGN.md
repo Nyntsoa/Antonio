@@ -16,10 +16,10 @@ Le fond anthracite `#151418` et les surfaces légèrement violacées accompagnen
 
 - Recherche insensible aux accents et accessible avec `/` depuis chaque espace. Les résultats ouvrent les URL des pages.
 - La navigation principale relie les trois sections de l’accueil par des ancres. La section visible s’allume au fil de la lecture. Les anciennes adresses de parcours et de compétences redirigent vers les ancres correspondantes.
-- GSAP et ScrollTrigger animent le portrait, les titres, les cartes et les décors au défilement. Les animations respectent la préférence système de mouvement réduit. Le navigateur gère le défilement et l’historique.
+- De courtes apparitions CSS accompagnent le portrait, les titres et les cartes lorsqu’ils entrent dans l’écran. La parallaxe du décor d’accueil est réservée aux grands écrans avec un pointeur précis. Le navigateur gère le défilement et l’historique.
 - Pages projet avec navigation par chapitres ; fenêtres natives uniquement pour agrandir les captures de projet.
 - Formulaire Django existant : CSRF, validation serveur, limitation de fréquence, erreurs accessibles et conservation des champs en cas de panne réseau.
-- Animations GSAP et préférence de réduction des animations persistante. Les projets et le formulaire restent accessibles sans JavaScript.
+- Les animations respectent la préférence système de mouvement réduit et toute préférence déjà enregistrée dans le navigateur. Les projets et le formulaire restent accessibles sans JavaScript.
 
 ## Vérification
 

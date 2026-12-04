@@ -39,7 +39,7 @@ npm run css:watch
 
 Les images téléversées depuis l’administration génèrent automatiquement des variantes WebP selon leur taille d’affichage. Pour les médias déjà présents, lancez `python manage.py optimize_images` après la mise à jour du code.
 
-Le CSS compilé, GSAP, ScrollTrigger et Onest sont livrés dans le dépôt. `npm run build` copie les scripts GSAP depuis la version installée, puis compile le CSS. Relancez la compilation après modification des styles.
+Le CSS compilé et Onest sont livrés dans le dépôt. Relancez `npm run build` après modification des styles.
 
 ## Navigation et aperçu
 
