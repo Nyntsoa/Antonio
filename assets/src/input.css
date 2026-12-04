@@ -1081,3 +1081,56 @@ html.motion-off{scroll-behavior:auto}
   .hero-atmosphere{top:68%;right:-27%;width:117%;opacity:.42}
 }
 @media(max-width:720px){.hero-keywords{justify-content:center}}
+
+.skill-posters{display:grid;gap:clamp(18px,4vw,48px)}
+.skill-poster{min-width:0;scroll-margin-top:12px}
+.page-skills .skill-poster-art{
+  --poster-tint:#675094;
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;
+  min-height:clamp(310px,50svh,540px);gap:clamp(24px,6vw,94px);
+  padding:clamp(22px,5vw,72px);border-radius:clamp(22px,4vw,44px);
+  background:radial-gradient(ellipse at 12% 0%,var(--poster-tint),transparent 76%),linear-gradient(145deg,#2c263a,#17151d 78%);
+}
+.skill-poster:nth-child(3n + 2) .skill-poster-art{--poster-tint:#3d6285}
+.skill-poster:nth-child(3n) .skill-poster-art{--poster-tint:#7c4969}
+.skill-poster-art::before{
+  content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 10% 93%,transparent 0 34px,#e8dcff20 35px 36px,transparent 37px 58px);
+  mask-image:linear-gradient(105deg,#000,transparent 80%);
+}
+.page-skills .skill-poster .capability-copy{
+  flex-direction:column;align-items:flex-start;gap:clamp(16px,3vw,32px);padding:0;border:0;
+}
+.page-skills .skill-poster .capability-icon{
+  width:clamp(46px,6vw,74px);height:clamp(46px,6vw,74px);
+  border-radius:24%;border-color:#efe4ff52;background:#17112580;color:#f0e7ff;
+}
+.skill-poster .capability-icon svg{width:52%;height:52%}
+.page-skills .skill-poster .capability-copy h3{
+  font-size:clamp(32px,5.5vw,76px);font-weight:680;line-height:.98;letter-spacing:-.055em;
+  text-wrap:balance;overflow-wrap:anywhere;
+}
+.page-skills .skill-poster .skill-list{gap:clamp(7px,1vw,13px)}
+.page-skills .skill-poster .skill-list li{
+  min-width:0;max-width:100%;padding:clamp(6px,1vw,11px) clamp(9px,1.35vw,17px);
+  background:#1a1523a6;border-color:#e7d4ff35;font-size:clamp(13px,1.35vw,17px);overflow-wrap:anywhere;
+}
+.page-skills .skill-poster .skill-list .skill-primary{background:#e7d9ff;color:#211832;border-color:transparent}
+.skill-poster:target .skill-poster-art,.skill-poster:focus-visible .skill-poster-art{border-color:var(--accent)}
+@media(max-width:720px){
+  .page-skills .skill-poster-art{grid-template-columns:minmax(0,1fr);align-content:center;min-height:clamp(280px,52svh,440px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  html.has-js:not(.motion-off) .skill-posters{gap:0}
+  html.has-js:not(.motion-off) .skill-poster{
+    display:grid;align-items:center;
+    min-height:calc(100svh - var(--header-height));padding-block:clamp(16px,4svh,44px);
+  }
+  html.has-js:not(.motion-off) .skill-poster:not(:target):not(:focus-within) .skill-poster-art{
+    clip-path:inset(0 0 calc((1 - var(--poster-reveal,1)) * 100%) 0);
+  }
+  html.has-js:not(.motion-off) .skill-poster:not(:target):not(:focus-within) :is(.capability-copy,.skill-list){
+    translate:0 calc((1 - var(--poster-reveal,1)) * 42px);
+  }
+}

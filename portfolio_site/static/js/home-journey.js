@@ -11,6 +11,8 @@
   const hero = journey.querySelector('#home');
   const atmosphere = hero?.querySelector('[data-hero-atmosphere]');
   const orbits = hero?.querySelector('[data-hero-orbits]');
+  const skillPosters = [...journey.querySelectorAll('[data-skill-poster]')];
+  const skillMotion = matchMedia('(prefers-reduced-motion: no-preference)');
   const desktopMotion = matchMedia('(min-width: 1001px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const chapters = [...rail.querySelectorAll('[data-home-anchor]')].map(link => ({
     link,
@@ -35,6 +37,12 @@
     const maxScroll = root.scrollHeight - root.clientHeight;
     const position = Math.max(0, scrollY);
     const heroTravel = atmosphere && desktopMotion.matches ? Math.max(1, hero.offsetHeight) : 0;
+    const viewportHeight = root.clientHeight;
+    const readingHeight = Math.max(1, viewportHeight - headerBottom);
+    const posterReveals = skillMotion.matches ? skillPosters.map(poster => {
+      const {top} = poster.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (viewportHeight - top) / (readingHeight * .4)));
+    }) : [];
 
     if (moved) {
       activeLink = current.link;
@@ -49,6 +57,9 @@
     if (heroTravel) {
       atmosphere.style.setProperty('--hero-drift', `${Math.min(1, position / heroTravel) * 36}px`);
     }
+    posterReveals.forEach((reveal, index) => {
+      skillPosters[index].style.setProperty('--poster-reveal', reveal);
+    });
   }
 
   function queueUpdate() {
@@ -59,6 +70,7 @@
   window.addEventListener('resize', queueUpdate);
   window.addEventListener('pageshow', queueUpdate);
   desktopMotion.addEventListener('change', queueUpdate);
+  skillMotion.addEventListener('change', queueUpdate);
   if ('ResizeObserver' in window) new ResizeObserver(queueUpdate).observe(document.body);
   queueUpdate();
 
