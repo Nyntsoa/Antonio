@@ -12,7 +12,7 @@
       <div class="form-field"><label for="id_subject">Objet du message</label>{{ form.subject }}<small class="field-error" id="subject-error">{{ form.subject.errors|striptags }}</small></div>
       <div class="form-field"><label for="id_message">Votre message</label>{{ form.message }}<small id="message-help">15 caractères minimum.</small><small class="field-error" id="message-error">{{ form.message.errors|striptags }}</small></div>
       <div class="honeypot" aria-hidden="true"><label for="id_website">Ne pas remplir</label>{{ form.website }}</div>
-      <div class="form-actions"><p>Pour vous répondre uniquement.<br><a href="{% url 'legal' %}">Confidentialité</a></p><button class="button button-accent" type="submit">Envoyer le message {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</button></div>
+      <div class="form-actions"><p>Pour vous répondre uniquement<br><a href="{% url 'legal' %}">Confidentialité</a></p><button class="button button-accent" type="submit">Envoyer le message {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</button></div>
     </form>
   </div>
 </section>
