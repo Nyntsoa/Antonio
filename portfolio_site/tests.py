@@ -94,11 +94,15 @@ class PortfolioPagesTests(TestCase):
         positions = [home.content.index(f'id="{anchor}"'.encode()) for anchor in anchors]
         self.assertEqual(positions, sorted(positions))
         self.assertContains(home, 'home-journey.js')
+        self.assertContains(home, 'scroll-scrub.js')
+        self.assertContains(home, 'data-scrub="exit"')
         projects = self.client.get(reverse('project_list'))
         self.assertContains(projects, 'data-project-card')
         self.assertNotContains(projects, 'class="concept-art')
         self.assertNotContains(projects, 'id="home"')
         self.assertNotContains(projects, 'home-journey.js')
+        self.assertContains(projects, 'scroll-scrub.js')
+        self.assertContains(projects, 'data-scrub="enter pass"')
 
     def test_project_is_an_independent_case_study(self):
         self.published.design_notes = 'Une identité contrastée.'

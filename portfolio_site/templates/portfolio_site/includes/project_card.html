@@ -1,4 +1,4 @@
-<article class="project-card" data-project-card data-category="{{ project.category.slug }}" data-reveal>
+<article class="project-card" data-project-card data-category="{{ project.category.slug }}" data-scrub="enter pass">
   <a class="project-card-link" href="{{ project.get_absolute_url }}" aria-labelledby="project-title-{{ project.slug }}">
     <div class="project-preview">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 502px) calc(100vw - 32px), (max-width: 760px) 470px, (max-width: 1172px) 47vw, 557px' %}</div>
     <div class="project-info">

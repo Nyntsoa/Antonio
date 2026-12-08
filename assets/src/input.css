@@ -1151,3 +1151,73 @@ html.motion-off{scroll-behavior:auto}
   translate:0 calc(var(--poster-shift,0) * 22px);
   opacity:clamp(.35,calc(var(--poster-opacity,0) * 1.65),1);
 }
+
+/* Scroll scrub. --scrub: 0 -> 1 as an element settles (1 = at rest); --scroll-pass: -1 -> 1 across the viewport.
+   scroll-scrub.js adds .scrub-on when motion is allowed and drives the values itself without native timelines. */
+@property --scrub{syntax:'<number>';inherits:true;initial-value:1}
+@property --scroll-pass{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes scrub-in{from{--scrub:0}to{--scrub:1}}
+@keyframes scrub-out{from{--scrub:1}to{--scrub:0}}
+@keyframes scroll-pass{from{--scroll-pass:-1}to{--scroll-pass:1}}
+.scrub-native [data-scrub]{
+  --scrub-enter:cover calc(var(--scrub-delay,0) * 1vh) cover calc((var(--scrub-delay,0) + var(--scrub-length,45)) * 1vh);
+  animation-timing-function:linear;animation-fill-mode:both;animation-duration:auto;
+}
+.scrub-native [data-scrub="enter"]{animation-name:scrub-in;animation-timeline:view(block 0px);animation-range:var(--scrub-enter)}
+.scrub-native [data-scrub="exit"]{animation-name:scrub-out;animation-timeline:view(block 0px);animation-range:exit-crossing 0% exit-crossing 100%}
+.scrub-native [data-scrub="pass"]{animation-name:scroll-pass;animation-timeline:view(block 0px);animation-range:cover 0% cover 100%}
+.scrub-native [data-scrub="enter pass"]{
+  animation-name:scrub-in,scroll-pass;animation-timeline:view(block 0px),view(block 0px);
+  animation-range:var(--scrub-enter),cover 0% cover 100%;
+}
+
+/* Hero: content lags and fades, the title splits apart, the backdrop swells. */
+.scrub-on .home-hero .hero-content{
+  opacity:calc(.15 + .85 * var(--scrub));
+  translate:0 calc((1 - var(--scrub)) * 22vh);
+  scale:calc(.92 + .08 * var(--scrub));
+}
+.scrub-on .home-hero .hero-title-line{translate:calc((1 - var(--scrub)) * -9vw) 0}
+.scrub-on .home-hero .hero-title-accent{translate:calc((1 - var(--scrub)) * 9vw) 0}
+.scrub-on .home-hero .hero-atmosphere{scale:calc(1.3 - .3 * var(--scrub))}
+@media(min-width:1001px){.scrub-on .home-hero .hero-keywords{rotate:calc((1 - var(--scrub)) * -18deg);opacity:var(--scrub)}}
+
+/* Chapters: the backdrop turns and drifts while the chapter crosses the screen. */
+.scrub-on .journey-atmosphere{rotate:calc(var(--scroll-pass) * 32deg);translate:0 calc(var(--scroll-pass) * -10vh)}
+
+/* Headings slide in and draw their accent line. */
+.scrub-on :is(.journey-heading,.section-heading,.case-section-heading,.demo-heading) h2{
+  translate:calc((1 - var(--scrub)) * 7vw) 0;
+  opacity:calc(.12 + .88 * var(--scrub));
+}
+.scrub-on .journey-heading::after{scale:var(--scrub) 1;transform-origin:left}
+
+/* Panels and cards rise into place. */
+.scrub-on :is(.about-story,.experience-card,.project-card,.case-screens>figure,.case-section-content){
+  translate:0 calc((1 - var(--scrub)) * 9vh);
+  opacity:calc(.25 + .75 * var(--scrub));
+}
+.scrub-on .portrait-panel{clip-path:inset(calc((1 - var(--scrub)) * 12%) round var(--radius))}
+.scrub-on .portrait-panel>img{scale:calc(1.08 + (1 - var(--scrub)) * .14);translate:0 calc(var(--scroll-pass) * -3.5%)}
+.scrub-on .project-card .project-preview>img{scale:1.1;translate:0 calc(var(--scroll-pass) * -4%)}
+.scrub-on .case-screens a>img{scale:1.08;translate:0 calc(var(--scroll-pass) * -3%)}
+.scrub-on .case-hero{scale:calc(.88 + .12 * var(--scrub));opacity:calc(.4 + .6 * var(--scrub))}
+.scrub-on .case-heading,.scrub-on .page-intro{
+  opacity:calc(.2 + .8 * var(--scrub));
+  translate:0 calc((1 - var(--scrub)) * 12vh);
+}
+
+/* Interactive mock-up tilts up from the page. */
+.scrub-on .project-demo{perspective:1600px}
+.scrub-on .demo-workspace{
+  transform-origin:50% 100%;
+  rotate:x calc((1 - var(--scrub)) * 18deg);
+  scale:calc(.9 + .1 * var(--scrub));
+  opacity:calc(.35 + .65 * var(--scrub));
+}
+
+/* Neighbouring columns follow a beat later. */
+@media(min-width:761px){
+  :is(.experience-grid,.project-catalogue)>:nth-child(2n),.about-grid>.about-story,.case-screens>figure:nth-child(2n + 3){--scrub-delay:7}
+}
+.demo-workspace{--scrub-length:60}
