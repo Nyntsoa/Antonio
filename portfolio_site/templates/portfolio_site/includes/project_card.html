@@ -1,10 +1,11 @@
 <article class="project-card" data-project-card data-category="{{ project.category.slug }}" data-scrub="enter pass">
   <a class="project-card-link" href="{{ project.get_absolute_url }}" aria-labelledby="project-title-{{ project.slug }}">
-    <div class="project-preview">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 502px) calc(100vw - 32px), (max-width: 760px) 470px, (max-width: 1172px) 47vw, 557px' %}</div>
+    <div class="project-preview">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 720px) calc(100vw - 32px), (max-width: 1180px) 48vw, 560px' %}</div>
     <div class="project-info">
       <p class="project-category">{{ project.category.name }}</p>
-      <div class="project-title-row"><h2 id="project-title-{{ project.slug }}">{{ project.title }}</h2><span class="project-card-arrow" aria-hidden="true">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></div>
+      <div class="project-title-row">{% if heading_level == 3 %}<h3 id="project-title-{{ project.slug }}">{{ project.title }}</h3>{% else %}<h2 id="project-title-{{ project.slug }}">{{ project.title }}</h2>{% endif %}<span class="project-card-arrow" aria-hidden="true">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></div>
       <p>{{ project.summary }}</p>
+      {% if project.tool_list %}<ul class="tool-tags" aria-label="Technologies">{% for tool in project.tool_list|slice:':4' %}<li>{{ tool }}</li>{% endfor %}</ul>{% endif %}
     </div>
   </a>
 </article>

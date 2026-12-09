@@ -1,6 +1,7 @@
 <header class="page-intro" data-scrub="exit">
+  <p class="eyebrow">Réalisations</p>
   <h1>Projets web</h1>
-  <p class="page-lead">Découvrez mon rôle et les fonctionnalités développées pour des projets de restauration, de commerce en ligne et de tourisme.</p>
+  <p class="page-lead">Sites vitrines, commerce en ligne et tourisme&nbsp;: pour chaque projet, découvrez le contexte, mon rôle, les fonctionnalités développées et les technologies utilisées.</p>
 </header>
-<div class="catalogue-toolbar"><p>{{ projects|length }} réalisation{{ projects|length|pluralize }}{% if selected_category %} dans cette catégorie{% endif %}</p><nav class="catalogue-filters" aria-label="Filtrer les réalisations"><a href="{% url 'project_list' %}" {% if not selected_category %}aria-current="true"{% endif %}>Toutes</a>{% for category in categories %}<a href="{% url 'project_list' %}?category={{ category.slug }}" {% if selected_category == category.slug %}aria-current="true"{% endif %}>{{ category.name }}</a>{% endfor %}</nav></div>
-<div class="project-catalogue">{% for project in projects %}{% include 'portfolio_site/includes/project_card.html' %}{% empty %}<p class="empty-message">Aucune réalisation dans cette catégorie. <a href="{% url 'project_list' %}">Voir tous les projets →</a></p>{% endfor %}</div>
+<div class="catalogue-toolbar"><p>{{ projects|length }} projet{{ projects|length|pluralize }}{% if selected_category %} dans cette catégorie{% endif %}</p><nav class="catalogue-filters" aria-label="Filtrer par catégorie"><a href="{% url 'project_list' %}" {% if not selected_category %}aria-current="true"{% endif %}>Tous</a>{% for category in categories %}<a href="{% url 'project_list' %}?category={{ category.slug }}" {% if selected_category == category.slug %}aria-current="true"{% endif %}>{{ category.name }}</a>{% endfor %}</nav></div>
+<div class="project-catalogue">{% for project in projects %}{% include 'portfolio_site/includes/project_card.html' %}{% empty %}<p class="empty-message">Aucun projet dans cette catégorie. <a href="{% url 'project_list' %}">Voir tous les projets →</a></p>{% endfor %}</div>

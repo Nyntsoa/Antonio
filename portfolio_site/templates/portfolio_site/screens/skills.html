@@ -1,38 +1,29 @@
 {% load static %}
 <section class="section skills-section" id="skills" tabindex="-1" aria-labelledby="skills-title">
   <header class="skills-heading journey-heading" data-scrub="enter">
+    <p class="eyebrow">Savoir-faire</p>
     <h2 id="skills-title"><span class="scrub-line">Compétences</span></h2>
-    <p>Je développe des interfaces responsives, des API et des applications web que je peux accompagner jusqu’à leur mise en ligne</p>
+    <p>Des interfaces responsives aux API, jusqu’à la mise en ligne&nbsp;: les technologies et les méthodes que j’utilise au quotidien. Les compétences principales sont mises en avant.</p>
   </header>
-  {% if skill_groups %}
-  <nav class="skills-index" aria-label="Catégories de compétences">
-    {% for group in skill_groups %}<a href="#skills-{{ group.key }}">{{ group.label }}</a>{% endfor %}
-  </nav>
-  {% endif %}
   {% static 'portfolio_site/icons/skill-brands.svg' as skill_brands %}
-  <div class="skill-posters" data-skill-story>
-    <div class="skill-story-stage" data-skill-stage>
-      {% for group in skill_groups %}
-      <article class="skill-poster" aria-labelledby="skills-title-{{ group.key }}" tabindex="-1" data-skill-poster>
-        <span class="skill-story-stop" id="skills-{{ group.key }}" aria-hidden="true"></span>
-        <div class="capability-card feature-panel skill-poster-art">
-          <header class="capability-copy">
-            <span class="capability-icon">{% include 'portfolio_site/includes/icon.html' with icon=group.icon %}</span>
-            <h3 id="skills-title-{{ group.key }}">{{ group.name }}</h3>
-          </header>
-          <ul class="skill-list" role="list">
-            {% for skill in group.skills %}
-            <li{% if skill.primary %} class="skill-primary"{% endif %}>
-              {% if skill.icon %}<svg class="skill-brand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ skill_brands }}#{{ skill.icon }}"></use></svg>{% endif %}
-              <span>{{ skill.name }}{% if skill.primary %}<span class="sr-only"> (compétence principale)</span>{% endif %}</span>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-      </article>
-      {% empty %}
-      <p><a class="text-link" href="{% url 'project_list' %}">Voir les technologies utilisées dans mes projets</a></p>
-      {% endfor %}
-    </div>
+  <div class="skills-grid">
+    {% for group in skill_groups %}
+    <article class="skill-card feature-panel" id="skills-{{ group.key }}" aria-labelledby="skills-title-{{ group.key }}" data-scrub="enter">
+      <header class="skill-card-heading">
+        <span class="capability-icon">{% include 'portfolio_site/includes/icon.html' with icon=group.icon %}</span>
+        <h3 id="skills-title-{{ group.key }}">{{ group.name }}</h3>
+      </header>
+      <ul class="skill-list" role="list">
+        {% for skill in group.skills %}
+        <li{% if skill.primary %} class="skill-primary"{% endif %}>
+          {% if skill.icon %}<svg class="skill-brand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ skill_brands }}#{{ skill.icon }}"></use></svg>{% endif %}
+          <span>{{ skill.name }}{% if skill.primary %}<span class="sr-only"> (compétence principale)</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% empty %}
+    <p><a class="text-link" href="{% url 'project_list' %}">Voir les technologies utilisées dans mes projets</a></p>
+    {% endfor %}
   </div>
 </section>

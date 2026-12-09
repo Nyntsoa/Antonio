@@ -30,7 +30,7 @@ Pour ne pas charger les projets et services d’exemple, omettez `python manage.
 
 ## Styles
 
-Les styles sources sont dans `assets/src/input.css`. Tailwind analyse les templates du dossier `portfolio_site/templates` et produit `portfolio_site/static/css/site.css` :
+Les styles sources sont dans `assets/src/input.css`. Seule la couche de base de Tailwind (Preflight) est utilisée ; les styles du portfolio sont écrits à la main, organisés par section. Tailwind produit `portfolio_site/static/css/site.css` :
 
 ```powershell
 npm run css:build
@@ -39,7 +39,7 @@ npm run css:watch
 
 Les images téléversées depuis l’administration génèrent automatiquement des variantes WebP selon leur taille d’affichage. Pour les médias déjà présents, lancez `python manage.py optimize_images` après la mise à jour du code.
 
-Le CSS compilé et Onest sont livrés dans le dépôt. Relancez `npm run build` après modification des styles.
+Le CSS compilé et Onest (WOFF2, avec le TTF en repli) sont livrés dans le dépôt. Relancez `npm run build` après modification des styles.
 
 ## Navigation et aperçu
 
@@ -49,11 +49,11 @@ La navigation relie l’accueil, les projets, les compétences, la page À propo
 
 Les pages projet suivent `/projets/<slug>/`. Les captures et les sections renseignées sont affichées selon les données de chaque projet. Les anciennes URL `/realisations/` et `/parcours/` redirigent vers les pages correspondantes.
 
-Le navigateur gère les documents, l’historique et la restauration du défilement. GSAP anime la sortie et l’entrée sans routeur client, sans requête de fragment et sans modifier `history`. Les liens fonctionnent sans JavaScript, avec les touches modificatrices et dans un nouvel onglet. La recherche (`/`) est disponible depuis chaque page. Les captures peuvent être agrandies dans une fenêtre accessible au clavier.
+Le navigateur gère les documents, l’historique et la restauration du défilement : il n’y a ni routeur client ni bibliothèque d’animation. Les animations reposent sur CSS (timelines de défilement natives) et sur de courts scripts sans dépendance. Les liens fonctionnent sans JavaScript, avec les touches modificatrices et dans un nouvel onglet. La recherche (`/`) est disponible depuis chaque page. Les captures peuvent être agrandies dans une fenêtre accessible au clavier.
 
-Les préférences de réduction des animations sont respectées, avec un bouton supplémentaire en pied de page. Le formulaire utilise une réponse JSON pour l’envoi sans navigation, et un repli HTML sans JavaScript. Ses champs restent visibles sur mobile. Sans PDF dans le profil, le lien CV permet d’en faire la demande par e-mail.
+Les préférences de réduction des animations sont respectées, et le bouton « Réduire les animations » du pied de page permet de les couper manuellement. Le formulaire utilise une réponse JSON pour l’envoi sans navigation, et un repli HTML sans JavaScript. Ses champs restent visibles sur mobile. Sans PDF dans le profil, le lien CV permet d’en faire la demande par e-mail.
 
-La biographie et le parcours fournis par Antonio sont dans les templates `screens/` et `portfolio_site/presentation.py`. Les projets et les compétences restent administrables. Le système visuel et ses choix sont documentés dans [DESIGN.md](DESIGN.md).
+La biographie et le parcours sont dans les templates `screens/` et `portfolio_site/presentation.py` (ajoutez une clé `period` et `description` à chaque étape du parcours pour afficher les dates et le détail). Les projets et les compétences restent administrables. Le système visuel et ses choix sont documentés dans [DESIGN.md](DESIGN.md).
 
 Les captures des quatre sites sont référencées dans `portfolio_site/project_cases.py`. La migration `0008_hide_demo_copy` retire les textes de profil du jeu de démonstration et désactive ses services lorsqu’ils ont encore leur description d’origine. Les projets publiés avec une mention de démonstration restent accessibles dans l’administration.
 

@@ -1,13 +1,17 @@
 <section class="section experience-section" id="experience" aria-labelledby="experience-title">
   <header class="section-heading" data-scrub="enter"><h2 id="experience-title"><span class="scrub-line">Parcours</span></h2></header>
-  {% if site_profile.journey %}<p>{{ site_profile.journey|linebreaksbr }}</p>{% endif %}
-  <div class="experience-grid">
+  {% if site_profile.journey %}<p class="experience-summary">{{ site_profile.journey|linebreaksbr }}</p>{% endif %}
+  <ol class="experience-grid">
     {% for item in experiences %}
-    <article class="experience-card feature-panel" data-scrub="enter">
-      <p class="eyebrow">{{ item.kind }}</p>
-      <h3>{{ item.title }}</h3>
-      <p class="experience-role">{{ item.role }}</p>
-    </article>
+    <li class="experience-card feature-panel" data-scrub="enter">
+      <span class="experience-icon">{% include 'portfolio_site/includes/icon.html' with icon=item.icon %}</span>
+      <div>
+        <p class="experience-kind">{{ item.kind }}{% if item.period %} <span aria-hidden="true">·</span> {{ item.period }}{% endif %}</p>
+        <h3>{{ item.title }}</h3>
+        <p class="experience-role">{{ item.role }}</p>
+        {% if item.description %}<p class="experience-description">{{ item.description }}</p>{% endif %}
+      </div>
+    </li>
     {% endfor %}
-  </div>
+  </ol>
 </section>

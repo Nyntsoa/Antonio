@@ -12,8 +12,24 @@
 </div>
 {% if featured_projects %}
 <section class="home-selection" aria-labelledby="selection-title">
-  <header class="section-heading" data-scrub="enter"><h2 id="selection-title"><span class="scrub-line">Projets sélectionnés</span></h2><a class="text-link" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a></header>
-  <div class="project-catalogue">{% for project in featured_projects %}{% include 'portfolio_site/includes/project_card.html' %}{% endfor %}</div>
+  <header class="section-heading" data-scrub="enter">
+    <div>
+      <p class="eyebrow">Réalisations</p>
+      <h2 id="selection-title"><span class="scrub-line">Projets sélectionnés</span></h2>
+    </div>
+    <a class="text-link" href="{% url 'project_list' %}">Voir tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a>
+  </header>
+  <div class="project-catalogue project-catalogue-home">{% for project in featured_projects %}{% include 'portfolio_site/includes/project_card.html' with heading_level=3 %}{% endfor %}</div>
 </section>
 {% endif %}
-{% include 'portfolio_site/includes/website-demo.html' %}
+<section class="home-cta" aria-labelledby="cta-title" data-scrub="enter">
+  <div class="home-cta-panel">
+    <p class="eyebrow">Contact</p>
+    <h2 id="cta-title"><span class="scrub-line">Un projet web en tête&nbsp;?</span></h2>
+    <p>Site vitrine, application sur mesure ou évolution d’un site existant&nbsp;: décrivez-moi votre besoin, je vous réponds rapidement.</p>
+    <div class="hero-actions">
+      <a class="button button-accent" href="{% url 'contact' %}">Discutons de votre projet {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a>
+      {% if site_profile.email %}<a class="button" href="mailto:{{ site_profile.email }}">{{ site_profile.email }}</a>{% endif %}
+    </div>
+  </div>
+</section>

@@ -1,21 +1,33 @@
 <section class="section about-section" id="about" tabindex="-1" aria-labelledby="about-title">
-  <header class="section-heading journey-heading" data-scrub="enter"><h2 id="about-title"><span class="scrub-line">À propos</span></h2></header>
+  <header class="section-heading journey-heading" data-scrub="enter">
+    <p class="eyebrow">Présentation</p>
+    <h2 id="about-title"><span class="scrub-line">À propos</span></h2>
+  </header>
   <div class="about-grid">
     <figure class="portrait-panel" id="portrait" data-scrub="enter pass">
       {% include 'portfolio_site/includes/portrait.html' %}
-      <figcaption><span>AMBININTSOA Antonio</span><span>Madagascar</span></figcaption>
+      <figcaption><span>{{ site_profile.name|default:'AMBININTSOA Antonio' }}</span><span>{% include 'portfolio_site/includes/icon.html' with icon='location' %}{{ site_profile.location|default:'Madagascar' }}</span></figcaption>
     </figure>
     <div class="about-story feature-panel" data-scrub="enter">
       <div class="about-intro">
-        <p>Je transforme les idées en expériences digitales. Passionné par le développement web, je conçois des solutions modernes, performantes et intuitives, en alliant créativité, logique et technologie.</p>
-        {% if site_profile.intro %}<p>{{ site_profile.intro|linebreaksbr }}</p>{% endif %}
+        <p class="about-lead">Développeur web full stack, je conçois des sites et des applications web clairs, rapides et pensés pour le mobile.</p>
+        {% if site_profile.intro %}<p>{{ site_profile.intro|linebreaksbr }}</p>
+        {% else %}
+        <p>Je travaille principalement avec Python et Django côté serveur, et avec JavaScript et React côté interface. J’interviens sur l’ensemble d’un projet&nbsp;: structure des données, développement des fonctionnalités, intégration responsive et mise en ligne.</p>
+        <p>En alternance chez Befiana Platform et étudiant à l’ESTI Antanimena, j’applique chaque jour en entreprise ce que j’apprends en formation. J’accorde une attention particulière à la lisibilité du code, à l’accessibilité et à la qualité de l’affichage sur tous les écrans.</p>
+        {% endif %}
       </div>
-      {% if site_profile.cv or site_profile.email %}
+      <dl class="about-facts">
+        <div><dt>Basé à</dt><dd>{{ site_profile.location|default:'Madagascar' }}</dd></div>
+        <div><dt>Spécialité</dt><dd>Python · Django · React</dd></div>
+        {% if project_count %}<div><dt>Projets publiés</dt><dd>{{ project_count }}</dd></div>{% endif %}
+      </dl>
       <div class="about-bottom">
-        {% if site_profile.cv %}<a class="button" href="{{ site_profile.cv.url }}" download>Télécharger mon CV {% include 'portfolio_site/includes/icon.html' with icon='download' %}</a>
-        {% else %}<a class="button" href="mailto:{{ site_profile.email }}?subject=Demande%20de%20CV">Demander mon CV</a>{% endif %}
+        {% if site_profile.cv %}<a class="button button-accent" href="{{ site_profile.cv.url }}" download>Télécharger mon CV {% include 'portfolio_site/includes/icon.html' with icon='download' %}</a>
+        {% elif site_profile.email %}<a class="button" href="mailto:{{ site_profile.email }}?subject=Demande%20de%20CV">Demander mon CV {% include 'portfolio_site/includes/icon.html' with icon='mail' %}</a>{% endif %}
+        {% if site_profile.linkedin_url %}<a class="text-link" href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}
+        {% if site_profile.github_url %}<a class="text-link" href="{{ site_profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}
       </div>
-      {% endif %}
     </div>
   </div>
 </section>
