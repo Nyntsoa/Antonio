@@ -1,26 +1,18 @@
 <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-  <div class="contact-banner" data-reveal>
-    <p class="eyebrow">Contact</p>
-    <h1 id="contact-title">Travaillons ensemble</h1>
-    <p>Un projet web, une proposition de collaboration ou une question sur mes réalisations&nbsp;? Écrivez-moi, je vous réponds au plus vite.</p>
+  <div class="contact-banner silver-panel" data-reveal>
+    <h1 id="contact-title">Contact</h1>
+    <p>Un projet web, une collaboration ou une question sur mes réalisations ? Écrivez-moi.</p>
+    {% if site_profile.email %}<a class="button" href="mailto:{{ site_profile.email }}">Envoyer un e-mail <span class="button-icon">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></a>{% endif %}
   </div>
   <div class="contact-grid">
-    <div class="contact-intro" data-reveal>
-      <h2>Coordonnées</h2>
-      <p>Écrivez-moi directement ou utilisez le formulaire.</p>
-      {% if site_profile.email %}<div class="email-row"><span class="contact-icon">{% include 'portfolio_site/includes/icon.html' with icon='mail' %}</span><a href="mailto:{{ site_profile.email }}">{{ site_profile.email }}</a><button class="icon-button" type="button" data-copy-email="{{ site_profile.email }}" aria-label="Copier l’adresse e-mail">{% include 'portfolio_site/includes/icon.html' with icon='copy' %}</button></div>{% endif %}
-      <p class="contact-location"><span class="contact-icon">{% include 'portfolio_site/includes/icon.html' with icon='location' %}</span>{{ site_profile.location|default:'Madagascar' }}</p>
-      {% if site_profile.linkedin_url or site_profile.github_url %}
-      <div class="social-links">{% if site_profile.linkedin_url %}<a class="button" href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}{% if site_profile.github_url %}<a class="button" href="{{ site_profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}</div>
-      {% endif %}
-    </div>
+    <div class="contact-intro" data-reveal><h2>Coordonnées</h2>{% if site_profile.email %}<div class="email-row"><a href="mailto:{{ site_profile.email }}">{{ site_profile.email }}</a><button class="icon-button" type="button" data-copy-email="{{ site_profile.email }}" aria-label="Copier l’adresse e-mail">{% include 'portfolio_site/includes/icon.html' with icon='copy' %}</button></div>{% endif %}<div class="social-links">{% if site_profile.linkedin_url %}<a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}{% if site_profile.github_url %}<a href="{{ site_profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}</div><p class="contact-location">Madagascar</p></div>
     <form class="contact-form feature-panel" action="{% url 'contact_submit' %}" method="post" data-contact-form data-reveal>{% csrf_token %}
       <div class="form-feedback" role="status" aria-live="polite" {% if not form.errors and not messages %}hidden{% endif %} tabindex="-1">{% if form.errors %}Vérifiez les informations ci-dessous. {{ form.non_field_errors }}{% endif %}{% for message in messages %}{{ message }}{% endfor %}</div>
       <div class="form-row"><div class="form-field"><label for="id_name">Votre nom</label>{{ form.name }}<small class="field-error" id="name-error">{{ form.name.errors|striptags }}</small></div><div class="form-field"><label for="id_email">Votre e-mail</label>{{ form.email }}<small class="field-error" id="email-error">{{ form.email.errors|striptags }}</small></div></div>
       <div class="form-field"><label for="id_subject">Objet du message</label>{{ form.subject }}<small class="field-error" id="subject-error">{{ form.subject.errors|striptags }}</small></div>
       <div class="form-field"><label for="id_message">Votre message</label>{{ form.message }}<small id="message-help">15 caractères minimum.</small><small class="field-error" id="message-error">{{ form.message.errors|striptags }}</small></div>
       <div class="honeypot" aria-hidden="true"><label for="id_website">Ne pas remplir</label>{{ form.website }}</div>
-      <div class="form-actions"><p>Vos informations servent uniquement à vous répondre. <a href="{% url 'legal' %}">Confidentialité</a></p><button class="button button-accent" type="submit">Envoyer le message {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</button></div>
+      <div class="form-actions"><p>Pour vous répondre uniquement<br><a href="{% url 'legal' %}">Confidentialité</a></p><button class="button button-accent" type="submit">Envoyer le message {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</button></div>
     </form>
   </div>
 </section>

@@ -1,0 +1,94 @@
+<section class="project-demo" aria-labelledby="project-demo-title" data-project-demo>
+  <header class="demo-heading" data-scrub="enter">
+    <h2 id="project-demo-title"><span class="scrub-line">Maquette interactive d’un site web</span></h2>
+  </header>
+
+  <div class="demo-workspace" data-scrub="enter">
+    <div class="demo-stage">
+      <div class="demo-stage-heading">
+        <span>Aperçu du site</span>
+        <span data-demo-size>Ordinateur</span>
+      </div>
+      <div class="demo-device" data-demo-device="desktop">
+        <div class="demo-site" data-demo-site data-demo-theme="light">
+          <header class="demo-site-header">
+            <span class="demo-wordmark"><i aria-hidden="true"></i> Nom du site</span>
+            <nav aria-label="Navigation de l’aperçu" data-demo-controls hidden>
+              <button type="button" data-demo-go="home" aria-current="page">Accueil</button>
+              <button type="button" data-demo-go="sections">Sections</button>
+            </nav>
+          </header>
+          <article class="demo-page" data-demo-view="home">
+            <div class="demo-wireframe">
+              <div class="demo-page-copy">
+                <h3>Titre principal du site</h3>
+                <p>Une courte introduction présente le site et guide vers le reste du contenu.</p>
+                <button class="demo-action" type="button" data-demo-go="sections" data-demo-controls hidden>Explorer les sections <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="demo-placeholder"><figcaption>Emplacement du visuel</figcaption></figure>
+            </div>
+          </article>
+          <article class="demo-page demo-sections" data-demo-view="sections" hidden>
+            <div class="demo-page-copy">
+              <h3>Sections du site</h3>
+              <p>Ouvrez une section pour voir à quoi elle sert.</p>
+            </div>
+            <div class="demo-section-list">
+              <details name="demo-site-sections" open><summary>Présentation</summary><p>Expliquez qui vous êtes et à qui s’adresse le site.</p></details>
+              <details name="demo-site-sections"><summary>Contenu principal</summary><p>Présentez vos services, vos projets ou les informations que le visiteur recherche.</p></details>
+              <details name="demo-site-sections"><summary>Contact</summary><p>Indiquez comment vous joindre et où retrouver vos liens utiles.</p></details>
+            </div>
+          </article>
+          <footer class="demo-site-footer">Pied de page</footer>
+        </div>
+      </div>
+    </div>
+
+    <aside class="demo-inspector" aria-labelledby="demo-inspector-title" data-demo-controls hidden>
+      <h3 id="demo-inspector-title">Réglages de l’aperçu</h3>
+      <form class="demo-form" autocomplete="off">
+        <fieldset>
+          <legend>Format d’écran</legend>
+          <div class="demo-options">
+            <label><input type="radio" name="device" value="desktop" checked><span>Ordinateur</span></label>
+            <label><input type="radio" name="device" value="tablet"><span>Tablette</span></label>
+            <label><input type="radio" name="device" value="mobile"><span>Mobile</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Thème</legend>
+          <div class="demo-themes">
+            <label data-demo-theme="light"><input type="radio" name="theme" value="light" checked><span><i aria-hidden="true"></i>Clair</span></label>
+            <label data-demo-theme="dark"><input type="radio" name="theme" value="dark"><span><i aria-hidden="true"></i>Sombre</span></label>
+            <label data-demo-theme="professional"><input type="radio" name="theme" value="professional"><span><i aria-hidden="true"></i>Professionnel</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Arrondi</legend>
+          <div class="demo-options">
+            <label><input type="radio" name="radius" value="0px"><span>Carré</span></label>
+            <label><input type="radio" name="radius" value="14px" checked><span>Doux</span></label>
+            <label><input type="radio" name="radius" value="32px"><span>Arrondi</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Espacement</legend>
+          <div class="demo-options">
+            <label><input type="radio" name="spacing" value="12px"><span>Compact</span></label>
+            <label><input type="radio" name="spacing" value="20px" checked><span>Équilibré</span></label>
+            <label><input type="radio" name="spacing" value="30px"><span>Aéré</span></label>
+          </div>
+        </fieldset>
+      </form>
+    </aside>
+
+    <div class="demo-code" data-demo-controls hidden>
+      <div class="demo-code-header">
+        <h3>CSS de l’aperçu</h3>
+        <button type="button" data-demo-copy>Copier le CSS</button>
+      </div>
+      <pre tabindex="0" aria-label="Code CSS de l’aperçu"><code data-demo-source></code></pre>
+      <p class="sr-only" role="status" data-demo-status></p>
+    </div>
+  </div>
+</section>

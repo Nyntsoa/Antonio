@@ -13,26 +13,10 @@
     let savedPreference = false;
     try { savedPreference = localStorage.getItem('antonio-reduced-motion') === 'true'; } catch (_) {}
     root.classList.toggle('motion-off', savedPreference || motionQuery.matches);
-    syncMotionToggle();
     if (!root.classList.contains('motion-off')) return;
     hero?.classList.remove('is-entering');
     document.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
   }
-  const motionToggle = document.querySelector('[data-motion-toggle]');
-  function syncMotionToggle() {
-    if (!motionToggle) return;
-    // The system setting already removes animations: the button has nothing to add.
-    motionToggle.hidden = motionQuery.matches;
-    const reduced = root.classList.contains('motion-off');
-    motionToggle.setAttribute('aria-pressed', String(reduced));
-    motionToggle.querySelector('span').textContent = reduced ? 'Activer les animations' : 'Réduire les animations';
-  }
-  motionToggle?.addEventListener('click', () => {
-    const reduce = !root.classList.contains('motion-off');
-    try { localStorage.setItem('antonio-reduced-motion', String(reduce)); } catch (_) {}
-    root.classList.toggle('motion-off', reduce);
-    syncMotion();
-  });
   syncMotion();
   motionQuery.addEventListener('change', syncMotion);
   window.addEventListener('pageshow', syncMotion);
@@ -169,6 +153,73 @@
       anchor.closest('.is-revealing')?.classList.remove('is-revealing');
       anchor.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
     });
+  }
+
+  const demo = document.querySelector('[data-project-demo]');
+  if (demo) {
+    const settings = demo.querySelector('.demo-form');
+    const device = demo.querySelector('[data-demo-device]');
+    const site = demo.querySelector('[data-demo-site]');
+    const size = demo.querySelector('[data-demo-size]');
+    const source = demo.querySelector('[data-demo-source]');
+    const copy = demo.querySelector('[data-demo-copy]');
+    const status = demo.querySelector('[data-demo-status]');
+    const views = [...demo.querySelectorAll('[data-demo-view]')];
+    const navigation = [...demo.querySelectorAll('.demo-site-header [data-demo-go]')];
+
+    function updateDemo() {
+      const { elements } = settings;
+      device.dataset.demoDevice = elements.device.value;
+      site.dataset.demoTheme = elements.theme.value;
+      site.style.setProperty('--demo-radius', elements.radius.value);
+      site.style.setProperty('--demo-space', elements.spacing.value);
+      const selectedDevice = settings.querySelector('input[name="device"]:checked');
+      size.textContent = selectedDevice.closest('label').textContent.trim();
+
+      const theme = getComputedStyle(site);
+      const maxWidth = getComputedStyle(device).getPropertyValue('--demo-width').trim();
+      const declarations = ['paper', 'panel', 'ink', 'muted', 'accent', 'on-accent', 'line', 'radius', 'space'].map(name => {
+        const property = `--demo-${name}`;
+        return `  ${property}: ${theme.getPropertyValue(property).trim()};`;
+      });
+      source.textContent = [
+        '.demo-device {', `  width: min(100%, ${maxWidth});`, '}',
+        '', '.demo-site {', ...declarations, '}',
+      ].join('\n');
+      copy.textContent = 'Copier le CSS';
+      status.textContent = '';
+    }
+
+    settings.addEventListener('change', updateDemo);
+    settings.addEventListener('submit', event => event.preventDefault());
+    demo.querySelectorAll('[data-demo-go]').forEach(button => button.addEventListener('click', () => {
+      const page = button.dataset.demoGo;
+      views.forEach(view => { view.hidden = view.dataset.demoView !== page; });
+      navigation.forEach(item => {
+        if (item.dataset.demoGo === page) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+      if (!navigation.includes(button)) navigation.find(item => item.dataset.demoGo === page).focus();
+    }));
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        copy.textContent = 'CSS copié';
+        status.textContent = 'Code CSS copié.';
+      } catch (_) {
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent = 'CSS sélectionné';
+        status.textContent = 'Code CSS sélectionné. Utilisez la commande Copier de votre navigateur.';
+      }
+    });
+
+    updateDemo();
+    demo.querySelectorAll('[data-demo-controls]').forEach(control => { control.hidden = false; });
   }
 
   const form = document.querySelector('[data-contact-form]');

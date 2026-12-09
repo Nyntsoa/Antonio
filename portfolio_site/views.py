@@ -55,10 +55,8 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
             "categories": sorted({item.category for item in all_projects}, key=lambda category: (category.order, category.name)),
         })
     elif screen == "home":
-        projects = list(Project.objects.public().select_related("category"))
-        featured = [project for project in projects if project.featured]
-        context["featured_projects"] = (featured or projects)[:3]
-        context["project_count"] = len(projects)
+        projects = Project.objects.public().select_related("category")
+        context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
         groups = skill_groups(Skill.objects.filter(active=True))
         context["skill_groups"] = groups
         context["hero_keywords"] = [

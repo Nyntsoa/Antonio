@@ -18,22 +18,17 @@ PAGE_DESCRIPTIONS = {
 }
 
 SKILL_GROUPS = (
-    ('frontend', 'Développement front-end', 'Front-end', 'layout'),
-    ('backend', 'Développement back-end', 'Back-end', 'server'),
-    ('database', 'Bases de données', 'Données', 'database'),
-    ('tools', 'Outils et méthodes', 'Outils', 'tools'),
-    ('deployment', 'Déploiement et environnement', 'Déploiement', 'arrow-up'),
-    ('soft-skills', 'Savoir-être', 'Savoir-être', 'person'),
+    ('frontend', 'Frontend Development', 'Frontend', 'layout'),
+    ('backend', 'Backend Development', 'Backend', 'server'),
+    ('database', 'Database', 'Données', 'database'),
+    ('tools', 'Tools & Technologies', 'Outils', 'tools'),
+    ('deployment', 'Deployment & Environment', 'Déploiement', 'arrow-up'),
+    ('soft-skills', 'Soft Skills', 'Soft skills', 'person'),
 )
 
-# Group names accepted from the administration, including the former English labels.
 SKILL_GROUP_ALIASES = {
-    'frontend': 'frontend', 'frontend development': 'frontend',
-    'backend': 'backend', 'backend development': 'backend',
-    'database': 'database', 'données': 'database', 'bases de données': 'database',
-    'tools & technologies': 'tools', 'outils': 'tools',
-    'deployment & environment': 'deployment', 'déploiement': 'deployment',
-    'soft skills': 'soft-skills',
+    'front-end': 'frontend', 'back-end': 'backend', 'données': 'database',
+    'bases de données': 'database', 'outils': 'tools', 'déploiement': 'deployment',
 }
 SKILL_NAME_ALIASES = {'html': 'HTML5', 'css': 'CSS3', 'react': 'React.js'}
 SKILL_ICONS = {
@@ -46,10 +41,9 @@ SKILL_ICONS = {
 }
 PRIMARY_SKILLS = {'javascript', 'react.js', 'python', 'django', 'postgresql', 'git', 'vercel'}
 
-# Add a 'period' (for example '2024 — aujourd’hui') and a 'description' to show them.
 EXPERIENCES = [
-    {'kind': 'Alternance', 'title': 'Befiana Platform', 'role': 'Développeur web', 'icon': 'briefcase'},
-    {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Licence, deuxième année', 'icon': 'graduation'},
+    {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Deuxième année de licence'},
+    {'kind': 'Alternance', 'title': 'Befiana Platform', 'role': 'Développeur web'},
 ]
 
 

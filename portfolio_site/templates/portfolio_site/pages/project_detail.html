@@ -2,10 +2,10 @@
 {% with images=project.images.all cover_url=project.preview_url %}
 <article class="project-detail project-universe-{{ project.slug }}" data-case-title="{{ project.title }}">
   <header class="case-heading" data-scrub="exit">
-    <div><p class="eyebrow">{{ project.category.name }}</p><h1>{{ project.title }}</h1><p>{{ project.summary }}</p>{% if project.tool_list %}<ul class="tool-tags" aria-label="Technologies">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul>{% endif %}</div>
+    <div><p class="eyebrow">{{ project.category.name }}</p><h1>{{ project.title }}</h1><p>{{ project.summary }}</p></div>
     <div class="case-heading-actions">
       {% if project.live_url %}<a class="button" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Visiter le site {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}
-      <a class="text-link" href="{% url 'project_list' %}">{% include 'portfolio_site/includes/icon.html' with icon='arrow-left' %} Tous les projets</a>
+      <a class="text-link" href="{% url 'project_list' %}">Tous les projets</a>
     </div>
   </header>
 

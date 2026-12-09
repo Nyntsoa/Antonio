@@ -11,13 +11,14 @@
   <meta property="og:description" content="{{ page_description|default:site_profile.seo_description|default:'Portfolio d’AMBININTSOA Antonio, développeur web à Madagascar.' }}">
   <meta property="og:url" content="{{ canonical_url }}">
   <link rel="canonical" href="{{ canonical_url }}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23d6c7ff'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='26' fill='%23221b32'%3EA%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="{% static 'portfolio_site/fonts/Onest-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23d6c7ff'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='30' fill='%23221b32'%3Ea%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="{% static 'portfolio_site/fonts/Onest-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/scroll-scrub.js' %}" defer></script>
   {% if active_screen == 'home' %}
   <script src="{% static 'js/home-journey.js' %}" defer></script>
+  <script src="{% static 'js/skill-story.js' %}" defer></script>
   {% endif %}
 </head>
 <body>
@@ -29,17 +30,17 @@
     {% if active_screen == 'home' %}<div class="journey-progress" data-journey-progress aria-hidden="true"></div>{% endif %}
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
-  <footer class="site-footer">
+  <footer class="site-footer {% if active_screen != 'home' %}footer-compact{% endif %}">
     <div class="footer-top">
       <div class="footer-introduction">
-        <a class="brand" href="{% url 'home' %}">antonio<span>.</span></a>
-        <p>{{ site_profile.profession|default:'Développeur web' }} full stack, basé à {{ site_profile.location|default:'Madagascar' }}. Disponible pour échanger sur vos projets web.</p>
+        <a class="brand" href="{% url 'home' %}">Antonio</a>
+        <p>Développeur web à Madagascar</p>
       </div>
       <div class="footer-column">
         <h2>Portfolio</h2>
-        <a href="{% url 'home' %}#about">À propos</a>
-        <a href="{% url 'home' %}#skills">Compétences</a>
         <a href="{% url 'project_list' %}">Projets</a>
+        <a href="{% url 'home' %}#skills">Compétences</a>
+        <a href="{% url 'home' %}#about">À propos</a>
       </div>
       <div class="footer-column">
         <h2>Contact</h2>
@@ -54,14 +55,7 @@
       </div>
       {% endif %}
     </div>
-    <div class="footer-bottom">
-      <span>© {% now 'Y' %} {{ site_profile.name|default:'AMBININTSOA Antonio' }}</span>
-      <div class="footer-bottom-links">
-        <a href="{% url 'legal' %}">Mentions légales</a>
-        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>{% include 'portfolio_site/includes/icon.html' with icon='motion' %}<span>Réduire les animations</span></button>
-        <a href="#main">Retour en haut <span aria-hidden="true">↑</span></a>
-      </div>
-    </div>
+    <div class="footer-bottom"><span>© {% now 'Y' %} AMBININTSOA Antonio</span><a href="{% url 'legal' %}">Mentions légales</a><a href="#main">Retour en haut ↑</a></div>
   </footer>
   <dialog class="search-dialog" id="portfolio-search" aria-labelledby="search-title"><div class="search-dialog-heading"><h2 id="search-title">Rechercher</h2><button type="button" class="icon-button" data-close-search aria-label="Fermer la recherche">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div><label for="portfolio-query" class="sr-only">Rechercher un projet ou une page</label><input id="portfolio-query" type="search" placeholder="Un projet ou une page" autocomplete="off"><p class="search-status" role="status" data-search-status></p><div class="search-results">{% for item in navigation %}<a href="{{ item.url }}" data-search-result>{{ item.label }}</a>{% endfor %}{% for project in search_projects %}<a href="{{ project.get_absolute_url }}" data-search-result>{{ project.title }}<span>{{ project.category.name }}</span></a>{% endfor %}</div></dialog>
   <div class="toast" role="status" aria-live="polite" hidden></div>
