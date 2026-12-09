@@ -96,6 +96,7 @@ class PortfolioPagesTests(TestCase):
         self.assertContains(home, 'home-journey.js')
         self.assertContains(home, 'scroll-scrub.js')
         self.assertContains(home, 'data-scrub="exit"')
+        self.assertContains(home, '<span class="scrub-line">À propos</span>', html=False)
         projects = self.client.get(reverse('project_list'))
         self.assertContains(projects, 'data-project-card')
         self.assertNotContains(projects, 'class="concept-art')

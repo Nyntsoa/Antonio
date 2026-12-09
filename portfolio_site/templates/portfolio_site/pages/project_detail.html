@@ -10,7 +10,7 @@
   </header>
 
   {% if cover_url %}
-  <figure class="case-hero" data-scrub="enter">
+  <figure class="case-hero" data-scrub="pass">
     <a href="{{ cover_url }}" data-lightbox data-caption="{{ project.title }} · Accueil">{% include 'portfolio_site/includes/project_image.html' with image_loading='eager' image_sizes='(max-width: 972px) 94vw, 920px' %}</a>
     <figcaption>{{ project.title }} · Accueil</figcaption>
   </figure>
@@ -28,7 +28,7 @@
 
   {% if project.context or project.objective or project.role %}
   <section class="case-section" id="presentation" data-scrub="enter">
-    <div class="case-section-heading"><h2>Présentation</h2></div>
+    <div class="case-section-heading"><h2><span class="scrub-line">Présentation</span></h2></div>
     <div class="case-section-content">
       {% if project.context %}<p>{{ project.context|linebreaksbr }}</p>{% endif %}
       {% if project.objective %}<div><h3>Objectif</h3><p>{{ project.objective|linebreaksbr }}</p></div>{% endif %}
@@ -39,14 +39,14 @@
 
   {% if project.design_notes %}
   <section class="case-section" id="design" data-scrub="enter">
-    <div class="case-section-heading"><h2>Design</h2></div>
+    <div class="case-section-heading"><h2><span class="scrub-line">Design</span></h2></div>
     <div class="case-section-content"><p>{{ project.design_notes|linebreaksbr }}</p></div>
   </section>
   {% endif %}
 
   {% if case_captures or images %}
   <section class="case-section case-gallery-section" id="galerie" data-scrub="enter">
-    <div class="case-section-heading"><h2>Captures</h2></div>
+    <div class="case-section-heading"><h2><span class="scrub-line">Captures</span></h2></div>
     <div class="case-screens">
       {% for capture in case_captures %}
       <figure class="capture-{{ capture.kind }}" data-scrub="enter pass"><a href="{% static capture.path %}" data-lightbox data-caption="{{ capture.caption }}"><img src="{% static capture.path %}" alt="{{ capture.caption }}" width="{{ capture.width }}" height="{{ capture.height }}" loading="lazy" decoding="async"></a><figcaption>{{ capture.caption }}</figcaption></figure>
@@ -60,7 +60,7 @@
 
   {% if project.work_done or project.tools %}
   <section class="case-section" id="developpement" data-scrub="enter">
-    <div class="case-section-heading"><h2>Développement</h2></div>
+    <div class="case-section-heading"><h2><span class="scrub-line">Développement</span></h2></div>
     <div class="case-section-content">
       {% if project.work_done %}<p>{{ project.work_done|linebreaksbr }}</p>{% endif %}
       {% if project.tools %}<div><h3>Technologies</h3><ul class="tool-tags">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul></div>{% endif %}
@@ -70,7 +70,7 @@
 
   {% if project.challenges or project.solutions or project.results %}
   <section class="case-section" id="bilan" data-scrub="enter">
-    <div class="case-section-heading"><h2>Bilan</h2></div>
+    <div class="case-section-heading"><h2><span class="scrub-line">Bilan</span></h2></div>
     <div class="case-section-content">
       {% if project.challenges %}<div><h3>Difficultés</h3><p>{{ project.challenges|linebreaksbr }}</p></div>{% endif %}
       {% if project.solutions %}<div><h3>Solutions</h3><p>{{ project.solutions|linebreaksbr }}</p></div>{% endif %}

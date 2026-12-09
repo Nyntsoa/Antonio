@@ -1,18 +1,18 @@
 <div class="home-journey" data-home-journey>
   {% include 'portfolio_site/screens/home.html' %}
-  <div class="journey-chapter page-about" data-scrub="pass">
-    <div class="journey-stage" aria-hidden="true"><div class="journey-atmosphere journey-atmosphere-about"></div></div>
+  <div class="journey-chapter page-about">
+    <div class="journey-stage" aria-hidden="true" data-scrub="pass"><div class="journey-atmosphere journey-atmosphere-about"></div></div>
     {% include 'portfolio_site/screens/about.html' %}
     {% include 'portfolio_site/screens/experience.html' %}
   </div>
-  <div class="journey-chapter page-skills" data-scrub="pass">
-    <div class="journey-stage" aria-hidden="true"><div class="journey-atmosphere journey-atmosphere-skills"></div></div>
+  <div class="journey-chapter page-skills">
+    <div class="journey-stage" aria-hidden="true" data-scrub="pass"><div class="journey-atmosphere journey-atmosphere-skills"></div></div>
     {% include 'portfolio_site/screens/skills.html' %}
   </div>
 </div>
 {% if featured_projects %}
 <section class="home-selection" aria-labelledby="selection-title">
-  <header class="section-heading" data-scrub="enter"><h2 id="selection-title">Projets sélectionnés</h2><a class="text-link" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a></header>
+  <header class="section-heading" data-scrub="enter"><h2 id="selection-title"><span class="scrub-line">Projets sélectionnés</span></h2><a class="text-link" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a></header>
   <div class="project-catalogue">{% for project in featured_projects %}{% include 'portfolio_site/includes/project_card.html' %}{% endfor %}</div>
 </section>
 {% endif %}

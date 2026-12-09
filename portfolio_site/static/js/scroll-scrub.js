@@ -2,10 +2,11 @@
   'use strict';
 
   // Scroll scrubbing: each [data-scrub] element exposes its scroll position to CSS.
-  //   enter -> --scrub goes 0 -> 1 while the element rises into view (1 = at rest).
-  //   exit  -> --scrub goes 1 -> 0 while the element leaves through the top.
-  //   pass  -> --scroll-pass goes -1 -> 1 while the element crosses the viewport.
-  // Browsers with scroll-driven animations run this in CSS; others use the loop below.
+  //   enter -> --scrub eases 0 -> 1 while the element settles into view (1 = at rest).
+  //   exit  -> --scrub runs 1 -> 0 while the element leaves through the top.
+  //   pass  -> --scroll-pass runs -1 -> 1 while the element crosses the viewport.
+  // Browsers with scroll-driven animations run this in CSS; others use the loop below,
+  // which mirrors the ranges and the ease declared in input.css.
   const elements = [...document.querySelectorAll('[data-scrub]')];
   if (!elements.length) return;
 
@@ -22,12 +23,14 @@
   let needsLayout = true;
 
   const clamp = value => Math.max(0, Math.min(1, value));
+  // Same curve as --scrub-ease: cubic-bezier(.33, 1, .68, 1).
+  const easeOut = value => 1 - (1 - value) ** 3;
 
   function measure() {
     items.forEach(item => {
       const style = getComputedStyle(item.element);
       item.delay = parseFloat(style.getPropertyValue('--scrub-delay')) || 0;
-      item.length = parseFloat(style.getPropertyValue('--scrub-length')) || 45;
+      item.length = parseFloat(style.getPropertyValue('--scrub-length')) || 55;
     });
   }
 
@@ -50,7 +53,7 @@
       const {top, height} = item.element.getBoundingClientRect();
       const travelled = (viewport - top) / viewport * 100;
       item.modes.forEach(mode => {
-        if (mode === 'enter') write(item, '--scrub', clamp((travelled - item.delay) / item.length));
+        if (mode === 'enter') write(item, '--scrub', easeOut(clamp((travelled - item.delay) / item.length)));
         else if (mode === 'exit') write(item, '--scrub', 1 - clamp(-top / Math.max(1, height)));
         else if (mode === 'pass') write(item, '--scroll-pass', clamp((viewport - top) / (viewport + height)) * 2 - 1);
       });
