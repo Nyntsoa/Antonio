@@ -166,6 +166,27 @@
     const status = demo.querySelector('[data-demo-status]');
     const views = [...demo.querySelectorAll('[data-demo-view]')];
     const navigation = [...demo.querySelectorAll('.demo-site-header [data-demo-go]')];
+    const codePanel = demo.querySelector('.demo-code');
+    const codeToggle = demo.querySelector('[data-demo-code-toggle]');
+    const codeLabel = demo.querySelector('[data-demo-code-label]');
+    let previousLines = [];
+
+    // Writes the CSS of the preview, marking the lines that the last change touched.
+    function renderSource(lines) {
+      const fragment = document.createDocumentFragment();
+      lines.forEach((line, index) => {
+        const changed = previousLines.length && previousLines[index] !== line;
+        if (changed) {
+          const mark = document.createElement('span');
+          mark.className = 'demo-code-changed';
+          mark.textContent = line;
+          fragment.append(mark);
+        } else fragment.append(line);
+        if (index < lines.length - 1) fragment.append('\n');
+      });
+      source.replaceChildren(fragment);
+      previousLines = lines;
+    }
 
     function updateDemo() {
       const { elements } = settings;
@@ -182,13 +203,23 @@
         const property = `--demo-${name}`;
         return `  ${property}: ${theme.getPropertyValue(property).trim()};`;
       });
-      source.textContent = [
+      renderSource([
         '.demo-device {', `  width: min(100%, ${maxWidth});`, '}',
         '', '.demo-site {', ...declarations, '}',
-      ].join('\n');
+      ]);
       copy.textContent = 'Copier le CSS';
       status.textContent = '';
     }
+
+    codeToggle?.addEventListener('click', () => {
+      const open = codePanel.hidden;
+      codePanel.hidden = !open;
+      codeToggle.setAttribute('aria-expanded', String(open));
+      codeLabel.textContent = open ? 'Masquer le CSS' : 'Voir le CSS';
+      if (open && !root.classList.contains('motion-off')) {
+        codePanel.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+      }
+    });
 
     settings.addEventListener('change', updateDemo);
     settings.addEventListener('submit', event => event.preventDefault());

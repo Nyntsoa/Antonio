@@ -1,45 +1,93 @@
 <section class="project-demo" aria-labelledby="project-demo-title" data-project-demo>
   <header class="demo-heading" data-scrub="enter">
     <h2 id="project-demo-title"><span class="scrub-line">Maquette interactive d’un site web</span></h2>
+    <p>Changez le format, le thème ou le style : l’interface s’adapte en direct, comme sur les sites que je livre.</p>
   </header>
 
   <div class="demo-workspace" data-scrub="enter">
     <div class="demo-stage">
       <div class="demo-stage-heading">
-        <span>Aperçu du site</span>
+        <span>Exemple fictif · Maison Ravina</span>
         <span data-demo-size>Ordinateur</span>
       </div>
       <div class="demo-device" data-demo-device="desktop">
+        <div class="demo-browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="demo-site" data-demo-site data-demo-theme="light">
           <header class="demo-site-header">
-            <span class="demo-wordmark"><i aria-hidden="true"></i> Nom du site</span>
+            <span class="demo-wordmark">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c3-9 8-13 14-14-1 6-5 11-14 14Z"/><path d="M5 19 13 11"/></svg>
+              Maison Ravina
+            </span>
             <nav aria-label="Navigation de l’aperçu" data-demo-controls hidden>
               <button type="button" data-demo-go="home" aria-current="page">Accueil</button>
-              <button type="button" data-demo-go="sections">Sections</button>
+              <button type="button" data-demo-go="sections">Produits</button>
             </nav>
           </header>
           <article class="demo-page" data-demo-view="home">
             <div class="demo-wireframe">
               <div class="demo-page-copy">
-                <h3>Titre principal du site</h3>
-                <p>Une courte introduction présente le site et guide vers le reste du contenu.</p>
-                <button class="demo-action" type="button" data-demo-go="sections" data-demo-controls hidden>Explorer les sections <span aria-hidden="true">→</span></button>
+                <span class="demo-eyebrow">Récolte 2026 · Région SAVA</span>
+                <h3>Vanille de Madagascar, cueillie à la main.</h3>
+                <p>Gousses Bourbon séchées au soleil, épices rares et coffrets cadeaux, préparés par des producteurs partenaires.</p>
+                <button class="demo-action" type="button" data-demo-go="sections" data-demo-controls hidden>Découvrir nos produits <span aria-hidden="true">→</span></button>
               </div>
-              <figure class="demo-placeholder"><figcaption>Emplacement du visuel</figcaption></figure>
+              <figure class="demo-visual">
+                <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration : gousses de vanille, fleur de vanillier et feuilles" focusable="false">
+                  <rect class="demo-visual-ground" width="320" height="240"/>
+                  <circle class="demo-visual-sun" cx="214" cy="92" r="70"/>
+                  <circle class="demo-visual-sun-core" cx="214" cy="92" r="40"/>
+                  <g class="demo-visual-leaf">
+                    <path d="M28 214c20-54 64-84 122-88-22 50-64 82-122 88Z"/>
+                    <path d="M248 230c-6-44 12-82 54-104 10 46-8 82-54 104Z"/>
+                  </g>
+                  <g class="demo-visual-vein">
+                    <path d="M28 214 150 126"/>
+                    <path d="M248 230 302 126"/>
+                  </g>
+                  <g class="demo-visual-pod">
+                    <path d="M70 200c40-40 96-82 170-104"/>
+                    <path d="M84 214c46-34 104-68 176-82"/>
+                    <path d="M98 226c50-26 110-50 178-56"/>
+                  </g>
+                  <g class="demo-visual-pod-shine">
+                    <path d="M112 166c30-24 62-44 98-58"/>
+                    <path d="M128 184c34-20 70-36 108-44"/>
+                  </g>
+                  <g class="demo-visual-tie">
+                    <path d="M112 158c6 14 13 30 22 44"/>
+                    <path d="M121 154c6 14 13 30 22 44"/>
+                  </g>
+                  <g class="demo-visual-flower" transform="translate(222 84)">
+                    <ellipse rx="11" ry="30" transform="rotate(0)"/>
+                    <ellipse rx="11" ry="30" transform="rotate(72)"/>
+                    <ellipse rx="11" ry="30" transform="rotate(144)"/>
+                    <ellipse rx="11" ry="30" transform="rotate(216)"/>
+                    <ellipse rx="11" ry="30" transform="rotate(288)"/>
+                    <circle class="demo-visual-flower-heart" r="12"/>
+                  </g>
+                </svg>
+                <figcaption>Gousses grade A · 16–18 cm</figcaption>
+              </figure>
             </div>
+            <ul class="demo-perks" role="list">
+              <li>Producteurs partenaires</li>
+              <li>Expédition sous 48 h</li>
+              <li>Emballage sans plastique</li>
+            </ul>
           </article>
           <article class="demo-page demo-sections" data-demo-view="sections" hidden>
             <div class="demo-page-copy">
-              <h3>Sections du site</h3>
-              <p>Ouvrez une section pour voir à quoi elle sert.</p>
+              <span class="demo-eyebrow">La boutique</span>
+              <h3>Nos produits</h3>
+              <p>Ouvrez un produit pour découvrir son origine.</p>
             </div>
             <div class="demo-section-list">
-              <details name="demo-site-sections" open><summary>Présentation</summary><p>Expliquez qui vous êtes et à qui s’adresse le site.</p></details>
-              <details name="demo-site-sections"><summary>Contenu principal</summary><p>Présentez vos services, vos projets ou les informations que le visiteur recherche.</p></details>
-              <details name="demo-site-sections"><summary>Contact</summary><p>Indiquez comment vous joindre et où retrouver vos liens utiles.</p></details>
+              <details name="demo-site-sections" open><summary>Vanille Bourbon, grade A</summary><p>Gousses charnues de 16 à 18 cm, séchées lentement au soleil pendant trois mois. Sachet de 10 gousses.</p></details>
+              <details name="demo-site-sections"><summary>Poivre sauvage voatsiperifery</summary><p>Cueilli en forêt, aux notes boisées et d’agrumes. Moulin en verre de 40 g.</p></details>
+              <details name="demo-site-sections"><summary>Coffret découverte</summary><p>Vanille, poivre et cannelle réunis dans un coffret en raphia tressé à la main.</p></details>
             </div>
           </article>
-          <footer class="demo-site-footer">Pied de page</footer>
+          <footer class="demo-site-footer"><span>Maison Ravina · Antalaha, Madagascar</span><span>Site fictif</span></footer>
         </div>
       </div>
     </div>
@@ -80,9 +128,12 @@
           </div>
         </fieldset>
       </form>
+      <button class="demo-code-toggle" type="button" aria-expanded="false" aria-controls="demo-code" data-demo-code-toggle>
+        {% include 'portfolio_site/includes/icon.html' with icon='code' %}<span data-demo-code-label>Voir le CSS</span>
+      </button>
     </aside>
 
-    <div class="demo-code" data-demo-controls hidden>
+    <div class="demo-code" id="demo-code" hidden>
       <div class="demo-code-header">
         <h3>CSS de l’aperçu</h3>
         <button type="button" data-demo-copy>Copier le CSS</button>
@@ -90,5 +141,10 @@
       <pre tabindex="0" aria-label="Code CSS de l’aperçu"><code data-demo-source></code></pre>
       <p class="sr-only" role="status" data-demo-status></p>
     </div>
+  </div>
+
+  <div class="demo-cta">
+    <p>Un projet en tête ? Je conçois le vôtre avec le même soin.</p>
+    <a class="button" href="{% url 'contact' %}">Me contacter <span class="button-icon">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></a>
   </div>
 </section>
