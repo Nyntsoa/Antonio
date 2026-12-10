@@ -1,35 +1,20 @@
-<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title">
-  <div class="hero-atmosphere" data-hero-atmosphere aria-hidden="true"><div class="hero-orbits" data-hero-orbits></div></div>
+<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title" data-hero>
+  <div class="hero-grid" aria-hidden="true">{% for column in "123456789012" %}<span></span>{% endfor %}</div>
   <div class="hero-content">
-    <p class="hero-name" data-hero-name>{{ site_profile.name }} <span aria-hidden="true">·</span> {{ site_profile.location|default:'Madagascar' }}</p>
-    <h1 id="home-title">
+    <p class="hero-name" data-hero-name data-inspect>{{ site_profile.name }}, {{ site_profile.location|default:'Madagascar' }}</p>
+    <h1 id="home-title" data-inspect>
       <span class="hero-title-line"><span data-hero-line>Développeur</span></span>
-      <span class="hero-title-line hero-title-accent"><span data-hero-line>web <em class="hero-serif">full stack</em></span></span>
+      <span class="hero-title-line"><span data-hero-line>web full stack</span></span>
     </h1>
-    <p class="hero-description" data-hero-intro>Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
-    <div class="hero-actions">
-      <a class="button button-accent" href="{% url 'project_list' %}" data-hero-intro>Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
-      <a class="button" href="{% url 'contact' %}" data-hero-intro>Me contacter</a>
+    <div class="hero-foot">
+      <p class="hero-description" data-inspect>Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
+      <div class="hero-actions">
+        <a class="button button-accent" href="{% url 'project_list' %}" data-inspect>Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
+        <a class="button" href="{% url 'contact' %}" data-inspect>Me contacter</a>
+      </div>
     </div>
   </div>
-
-  {% if featured_projects %}
-  <div class="hero-showcase" role="group" aria-label="Projets récents">
-    {% for project in featured_projects %}
-    <a class="hero-card" href="{{ project.get_absolute_url }}">
-      <span class="hero-card-media">{% include 'portfolio_site/includes/project_image.html' with image_sizes='300px' image_loading='eager' %}</span>
-      <span class="hero-card-caption"><span>{{ project.title }}</span><span>{{ project.category.name }}</span></span>
-    </a>
-    {% endfor %}
-  </div>
-  {% endif %}
-
-  <div class="hero-facts">
-    <dl>
-      {% if project_count %}<div><dt>Projets</dt><dd>{{ project_count|stringformat:"02d" }} réalisés</dd></div>{% endif %}
-      {% if hero_keywords %}<div class="hero-facts-stack"><dt>Stack</dt><dd>{{ hero_keywords|slice:":4"|join:" · " }}</dd></div>{% endif %}
-      <div><dt>Basé à</dt><dd>{{ site_profile.location|default:'Madagascar' }}</dd></div>
-    </dl>
-    <a class="hero-scroll" href="#about" aria-label="Défiler vers la présentation"><span aria-hidden="true">Défiler</span><i aria-hidden="true"></i></a>
+  <div class="hero-inspector" data-hero-inspector aria-hidden="true">
+    <span class="hero-inspector-tag"><b data-inspector-tag></b><span data-inspector-selector></span><em data-inspector-size></em></span>
   </div>
 </section>

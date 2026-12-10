@@ -9,9 +9,6 @@
   const root = document.documentElement;
   const progress = header.querySelector('[data-journey-progress]');
   const hero = journey.querySelector('#home');
-  const atmosphere = hero?.querySelector('[data-hero-atmosphere]');
-  const orbits = hero?.querySelector('[data-hero-orbits]');
-  const desktopMotion = matchMedia('(min-width: 1001px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const chapters = [...rail.querySelectorAll('[data-home-anchor]')].map(link => ({
     link,
     section: document.getElementById(link.dataset.homeAnchor),
@@ -23,7 +20,6 @@
   let needsLayout = true;
   let headerHeight = 0;
   let maxScroll = 0;
-  let heroHeight = 1;
 
   function pageTop(element) {
     let top = 0;
@@ -35,7 +31,6 @@
   function measure() {
     headerHeight = header.offsetHeight;
     maxScroll = root.scrollHeight - root.clientHeight;
-    heroHeight = Math.max(1, hero?.offsetHeight || 1);
     chapters.forEach(chapter => { chapter.top = pageTop(chapter.section); });
   }
 
@@ -60,7 +55,6 @@
       const bounds = current.link.getBoundingClientRect();
       railDestination = rail.scrollLeft + bounds.left - rail.getBoundingClientRect().left - (nextWidth - bounds.width) / 2;
     }
-    const heroTravel = atmosphere && desktopMotion.matches ? heroHeight : 0;
 
     if (moved) {
       activeLink = current.link;
@@ -72,9 +66,6 @@
       if (railDestination !== undefined) rail.scrollLeft = railDestination;
     }
     progress?.style.setProperty('--journey-progress', maxScroll > 0 ? Math.min(1, position / maxScroll) : 0);
-    if (heroTravel) {
-      atmosphere.style.setProperty('--hero-drift', `${Math.min(1, position / heroTravel) * 36}px`);
-    }
   }
 
   function queueUpdate() {
@@ -84,27 +75,100 @@
   window.addEventListener('scroll', queueUpdate, {passive: true});
   window.addEventListener('resize', queueLayout);
   window.addEventListener('pageshow', queueLayout);
-  desktopMotion.addEventListener('change', queueLayout);
   if ('ResizeObserver' in window) new ResizeObserver(queueLayout).observe(document.body);
   document.fonts?.ready.then(queueLayout);
   queueLayout();
+})();
 
-  if (orbits) {
-    // Set on the hero so both the orbits and the project cards (which drift the other way) follow.
-    function resetOrbits() {
-      hero.style.removeProperty('--orbit-x');
-      hero.style.removeProperty('--orbit-y');
+// Hero inspector: outlines an element of the hero with its tag and real size, like a browser's
+// dev tools. It tours the hero once after the intro, then follows the pointer and keyboard focus.
+(() => {
+  'use strict';
+
+  const hero = document.querySelector('[data-hero]');
+  const box = hero?.querySelector('[data-hero-inspector]');
+  if (!box) return;
+
+  const tag = box.querySelector('[data-inspector-tag]');
+  const selector = box.querySelector('[data-inspector-selector]');
+  const size = box.querySelector('[data-inspector-size]');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  let current = null;
+  let hideTimer = 0;
+  let tourTimers = [];
+
+  function show(element) {
+    clearTimeout(hideTimer);
+    const area = hero.getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
+    const x = bounds.left - area.left;
+    const y = bounds.top - area.top;
+    tag.textContent = element.tagName.toLowerCase();
+    selector.textContent = element.id ? `#${element.id}` : [...element.classList].map(name => `.${name}`).join('');
+    size.textContent = `${Math.round(bounds.width)} × ${Math.round(bounds.height)}`;
+    // Appearing from hidden, the box jumps into place; between elements it glides.
+    box.classList.toggle('is-jump', !current);
+    box.classList.toggle('is-below', y < 44);
+    box.classList.toggle('is-end', x + box.firstElementChild.offsetWidth > area.width - 8);
+    box.style.translate = `${x}px ${y}px`;
+    box.style.width = `${bounds.width}px`;
+    box.style.height = `${bounds.height}px`;
+    box.classList.add('is-visible');
+    current = element;
+  }
+
+  function hide() {
+    clearTimeout(hideTimer);
+    box.classList.remove('is-visible');
+    current = null;
+  }
+
+  // A short delay keeps the box from flickering out while the pointer crosses a gap.
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 160);
+  }
+
+  function stopTour() {
+    tourTimers.forEach(clearTimeout);
+    tourTimers = [];
+  }
+
+  hero.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch' || !finePointer.matches) return;
+    stopTour();
+    const target = event.target.closest('[data-inspect]');
+    if (target) {
+      if (target !== current) show(target);
+      else clearTimeout(hideTimer);
+    } else if (current) {
+      scheduleHide();
     }
+  });
+  hero.addEventListener('pointerleave', () => { if (!tourTimers.length) scheduleHide(); });
+  hero.addEventListener('focusin', event => {
+    stopTour();
+    const target = event.target.closest('[data-inspect]');
+    if (target && event.target.matches(':focus-visible')) show(target);
+  });
+  hero.addEventListener('focusout', scheduleHide);
+  // The box is placed in hero coordinates and the copy moves on scroll, so it steps aside.
+  window.addEventListener('scroll', () => {
+    if (!current && !tourTimers.length) return;
+    stopTour();
+    hide();
+  }, {passive: true});
+  window.addEventListener('resize', () => { if (current) hide(); });
 
-    hero.addEventListener('pointermove', event => {
-      if (!desktopMotion.matches || root.classList.contains('motion-off') || event.pointerType === 'touch') return;
-      const bounds = hero.getBoundingClientRect();
-      hero.style.setProperty('--orbit-x', `${(event.clientX / innerWidth - .5) * 22}px`);
-      hero.style.setProperty('--orbit-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 18}px`);
-    }, {passive: true});
-    hero.addEventListener('pointerleave', resetOrbits);
-    hero.addEventListener('pointercancel', resetOrbits);
-    desktopMotion.addEventListener('change', resetOrbits);
-    window.addEventListener('blur', resetOrbits);
+  // The tour runs only with the page-load intro, once each line has settled.
+  if (hero.classList.contains('is-entering')) {
+    const steps = ['.hero-name', 'h1', '.hero-description', '.button-accent']
+      .map(query => hero.querySelector(query)).filter(Boolean);
+    let time = 1700;
+    steps.forEach(step => {
+      tourTimers.push(setTimeout(() => show(step), time));
+      time += 850;
+    });
+    tourTimers.push(setTimeout(() => { tourTimers = []; hide(); }, time + 500));
   }
 })();

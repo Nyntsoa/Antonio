@@ -121,8 +121,8 @@
       && !root.classList.contains('motion-off')) {
     hero.classList.add('is-entering');
     hero.addEventListener('focusin', () => hero.classList.remove('is-entering'), {once: true});
-    // The intro ends with its last element: the facts bar, or the actions without it.
-    const lastIntro = hero.querySelector('.hero-facts') || hero.querySelector('.hero-actions');
+    // The intro ends with its last element, the actions.
+    const lastIntro = hero.querySelector('.hero-actions');
     hero.addEventListener('animationend', event => {
       if (event.target === lastIntro) hero.classList.remove('is-entering');
     });
