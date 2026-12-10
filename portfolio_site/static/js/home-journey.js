@@ -90,16 +90,17 @@
   queueLayout();
 
   if (orbits) {
+    // Set on the hero so both the orbits and the project cards (which drift the other way) follow.
     function resetOrbits() {
-      orbits.style.removeProperty('--orbit-x');
-      orbits.style.removeProperty('--orbit-y');
+      hero.style.removeProperty('--orbit-x');
+      hero.style.removeProperty('--orbit-y');
     }
 
     hero.addEventListener('pointermove', event => {
       if (!desktopMotion.matches || root.classList.contains('motion-off') || event.pointerType === 'touch') return;
       const bounds = hero.getBoundingClientRect();
-      orbits.style.setProperty('--orbit-x', `${(event.clientX / innerWidth - .5) * 22}px`);
-      orbits.style.setProperty('--orbit-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 18}px`);
+      hero.style.setProperty('--orbit-x', `${(event.clientX / innerWidth - .5) * 22}px`);
+      hero.style.setProperty('--orbit-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 18}px`);
     }, {passive: true});
     hero.addEventListener('pointerleave', resetOrbits);
     hero.addEventListener('pointercancel', resetOrbits);

@@ -57,6 +57,7 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     elif screen == "home":
         projects = Project.objects.public().select_related("category")
         context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
+        context["project_count"] = projects.count()
         groups = skill_groups(Skill.objects.filter(active=True))
         context["skill_groups"] = groups
         context["hero_keywords"] = [
