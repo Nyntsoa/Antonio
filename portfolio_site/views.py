@@ -11,7 +11,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from .forms import ContactForm
 from .models import Project, Service, Skill, SiteProfile
-from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, home_section_url, skill_groups
+from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, home_section_url, project_wall, skill_groups
 from .project_cases import case_content
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,9 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     elif screen == "home":
         projects = Project.objects.public().select_related("category")
         context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
-        context["project_count"] = projects.count()
+        public_projects = list(projects)
+        context["project_count"] = len(public_projects)
+        context["hero_wall"] = project_wall(public_projects)
         groups = skill_groups(Skill.objects.filter(active=True))
         context["skill_groups"] = groups
         # A few primary skills that have a brand icon, previewed in the hero's skills link.

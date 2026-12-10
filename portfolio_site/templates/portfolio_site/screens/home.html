@@ -1,5 +1,18 @@
 {% load static %}
-<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title">
+<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title" data-hero-light>
+  {% if hero_wall %}
+  <div class="hero-wall" aria-hidden="true">
+    {% for column in hero_wall %}
+    <div class="wall-col">
+      {% for tile in column %}<a class="wall-tile wall-{{ tile.kind }}" href="{{ tile.project.get_absolute_url }}" tabindex="-1" data-wall-tile data-title="{{ tile.project.title }}" data-category="{{ tile.project.category.name }}"><img src="{{ tile.src }}" alt="" width="{% if tile.kind == 'mobile' %}390{% else %}640{% endif %}" height="{% if tile.kind == 'mobile' %}844{% else %}444{% endif %}" decoding="async" fetchpriority="low"></a>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="hero-shade" data-hero-shade aria-hidden="true"></div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <p class="wall-caption" data-wall-caption aria-hidden="true"><strong data-wall-caption-title></strong><span data-wall-caption-category></span></p>
+
   <div class="hero-content">
     <p class="hero-name" data-hero-name>{{ site_profile.name }}, {{ site_profile.location|default:'Madagascar' }}</p>
     <h1 id="home-title">
@@ -12,30 +25,6 @@
       <a class="button" href="{% url 'contact' %}">Me contacter</a>
     </div>
   </div>
-
-  {% if featured_projects %}
-  <div class="hero-stage lit-stage" data-hero-stage>
-    <span class="lit-beam" aria-hidden="true"></span>
-    <div class="stage-devices">
-      {% for project in featured_projects %}
-      <a class="stage-slide{% if forloop.first %} is-current{% endif %}" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true" data-stage-slide>
-        <span class="stage-browser lit-media">
-          <span class="stage-bar"><i></i><span>{{ project.live_host|default:project.title }}</span></span>
-          <span class="stage-screen">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 1000px) 92vw, 640px' image_loading=forloop.first|yesno:'eager,lazy' %}</span>
-        </span>
-        {% if project.mobile_preview_url %}<span class="stage-phone lit-media"><img src="{{ project.mobile_preview_url }}" alt="" width="390" height="844" loading="{{ forloop.first|yesno:'eager,lazy' }}" decoding="async"></span>{% endif %}
-      </a>
-      {% endfor %}
-    </div>
-    {% if featured_projects|length > 1 %}
-    <ul class="stage-index" aria-label="Projets à la une">
-      {% for project in featured_projects %}
-      <li><a class="{% if forloop.first %}is-current{% endif %}" href="{{ project.get_absolute_url }}" data-stage-link><span>{{ project.title }}</span><span>{{ project.category.name }}</span></a></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-  </div>
-  {% endif %}
 
   <nav class="hero-doors" aria-label="Explorer le portfolio">
     <a href="{% url 'project_list' %}">

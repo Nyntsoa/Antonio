@@ -212,72 +212,80 @@ html:not(.has-js) .search-trigger{display:none}
 .case-hero.lit-media{border-top-color:#e4d9ff8f}
 
 /* ─── Home: hero ────────────────────────────────────────────────────────────
-   Identity on the left; on the right, the featured projects lit on a stage (the real site in a
-   browser, its mobile view beside it), switched from the names below them; along the bottom,
-   one link to each part of the portfolio with a preview of what it holds. */
+   The visitor's pointer is the light. A tilted wall of real project captures fills the hero,
+   almost dark; a lilac pool of light follows the pointer with a slight lag, reveals the work and
+   names the project under it. The copy rests in the shade on the left; along the bottom, one link
+   to each part of the portfolio with a preview of what it holds. */
 .home-hero{
   --hero-inset:clamp(30px,4.4vw,64px);
   --hero-edge:calc(max(var(--side),(100% - var(--content-max)) / 2) + var(--chapter-gutter));
+  --light-r:clamp(170px,21vw,330px);
+  --wall-gap:clamp(14px,1.6vw,26px);
   position:relative;isolation:isolate;overflow:hidden;
-  display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);grid-template-rows:minmax(0,1fr) auto;
-  column-gap:clamp(28px,5vw,80px);align-items:center;
-  min-height:max(620px,calc(100svh - var(--header-height)));
+  display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;
+  min-height:max(640px,calc(100svh - var(--header-height)));
   padding:var(--hero-inset) var(--hero-edge) 0;
-  border-bottom:1px solid var(--line);background:var(--panel);
+  border-bottom:1px solid var(--line);background:var(--bg);
 }
-.hero-content{min-width:0;container-type:inline-size}
+
+/* The wall */
+.hero-wall{
+  position:absolute;z-index:-3;top:-30%;right:-14%;bottom:-38%;left:6%;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--wall-gap);align-items:start;
+  transform:perspective(2000px) rotateX(14deg) rotateZ(-9deg);transform-origin:60% 40%;
+}
+.wall-col{display:flex;flex-direction:column;gap:var(--wall-gap)}
+.wall-col:nth-child(even){margin-top:16%}
+.wall-tile{
+  display:block;overflow:hidden;border:1px solid #ffffff14;border-radius:12px;
+  background:var(--panel-raised);box-shadow:0 30px 60px -30px #000;
+}
+.wall-desktop{aspect-ratio:16/11}
+.wall-mobile{aspect-ratio:9/16;border-radius:18px}
+.wall-tile img{width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* The light: a shade twice the hero's size with a hole at its centre, moved by transform only.
+   Before the script places it, it rests on the wall at 74% across and 36% down. */
+.hero-shade{
+  position:absolute;z-index:-2;top:0;left:0;width:200%;height:200%;pointer-events:none;
+  transform:translate(-13%,-32%);
+  background:
+    radial-gradient(circle,#d6c7ff1c 0,#d6c7ff00 calc(var(--light-r) * .55)),
+    radial-gradient(circle,#15141800 0,#15141812 calc(var(--light-r) * .32),#151418a6 calc(var(--light-r) * .74),#151418ed var(--light-r),#151418f7 calc(var(--light-r) * 2.2));
+}
+/* Keeps the copy and the links readable wherever the light goes. */
+.hero-veil{
+  position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,var(--bg) 0,#151418e6 calc(var(--hero-edge) + 24%),#15141800 60%),
+    linear-gradient(#15141800 58%,#151418d9 86%,var(--bg));
+}
+.wall-caption{
+  position:absolute;z-index:1;top:0;left:0;display:flex;flex-direction:column;gap:1px;margin:0;padding:9px 14px 10px;
+  border:1px solid #e4d9ff4d;border-radius:12px;background:#151418e0;box-shadow:0 20px 40px -20px #000;
+  color:var(--muted);font-size:12px;line-height:1.35;white-space:nowrap;pointer-events:none;
+  translate:-50% calc(-100% - var(--light-r) * .42);opacity:0;scale:.96;
+  transition:opacity var(--dur-hover) var(--ease),scale var(--dur-hover) var(--ease);
+}
+.wall-caption strong{color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.02em}
+.wall-caption.is-visible{opacity:1;scale:1}
+
+/* The copy */
+.hero-content{min-width:0;max-width:min(780px,100%);padding-bottom:clamp(26px,4vw,52px)}
 .hero-name{color:var(--silver);font-size:15px;font-weight:500}
 .home-hero h1{
-  margin:18px 0 0 -.05em;color:var(--ink);
-  font-size:clamp(38px,16.4cqi,96px);font-weight:620;line-height:.92;letter-spacing:-.06em;
+  margin:16px 0 0 -.05em;color:var(--ink);text-shadow:0 6px 60px var(--bg);
+  font-size:clamp(46px,8.8vw,138px);font-weight:620;line-height:.9;letter-spacing:-.06em;
 }
 .hero-title-line,.hero-title-line>[data-hero-line]{display:block}
 .hero-title-line{white-space:nowrap}
-.hero-description{max-width:38ch;margin:24px 0 30px;color:var(--muted);font-size:clamp(15px,1.3vw,18px);line-height:1.6}
+.hero-description{max-width:40ch;margin:24px 0 30px;color:var(--silver);font-size:clamp(15px,1.3vw,18px);line-height:1.6}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hero-actions svg{width:16px;height:16px;transition:transform var(--dur-move) var(--ease)}
 
-/* The stage */
-.hero-stage{
-  --beam-top:calc(-1 * var(--hero-inset) - 2px);--beam-height:calc(100% + var(--hero-inset) + 30px);--beam-width:130%;
-  min-width:0;padding-top:clamp(28px,4vw,56px);
-}
-.stage-devices{display:grid;padding:0 7% 7% 0}
-.stage-slide{
-  grid-area:1/1;position:relative;display:block;opacity:0;scale:.985;
-  transition:opacity var(--dur-move) var(--ease),scale var(--dur-slow) var(--ease),visibility 0s var(--dur-move);
-  visibility:hidden;
-}
-.stage-slide.is-current{opacity:1;scale:1;visibility:visible;transition-delay:0s}
-.stage-browser{display:block;border-radius:14px;background:var(--bg)}
-.stage-bar{
-  display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-bottom:1px solid #ffffff12;
-  color:var(--muted);font-size:12px;
-}
-.stage-bar i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-.stage-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage-screen{display:block;aspect-ratio:16/10;overflow:hidden;background:#131216}
-.stage-screen>img{width:100%;height:100%;object-fit:cover;object-position:top}
-.stage-screen>.project-no-image{height:100%;min-height:0}
-.stage-phone{
-  position:absolute;right:0;bottom:0;width:23%;aspect-ratio:390/760;
-  border:5px solid var(--bg);border-top-color:var(--bg);border-radius:24px;background:var(--bg);
-  outline:1px solid #e4d9ff59;
-}
-.stage-phone>img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:19px}
-.stage-index{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px}
-.stage-index a{
-  display:flex;align-items:baseline;gap:10px;min-height:44px;padding-top:12px;border-top:1px solid var(--line);
-  color:var(--muted);font-size:13px;transition:color var(--dur-hover) var(--ease),border-color var(--dur-hover) var(--ease);
-}
-.stage-index a>span:first-child{color:var(--silver);font-size:16px;font-weight:560;letter-spacing:-.02em}
-.stage-index a:hover,.stage-index a.is-current{border-top-color:var(--accent);color:var(--silver)}
-.stage-index a.is-current>span:first-child{color:var(--ink)}
-
 /* One link to each part of the portfolio */
 .hero-doors{
-  grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);
 }
 .hero-doors>a{
   display:flex;align-items:center;gap:16px;min-width:0;padding:clamp(16px,1.8vw,22px) 18px clamp(16px,1.8vw,22px) 0;
@@ -303,19 +311,21 @@ html:not(.has-js) .search-trigger{display:none}
 .hero-doors>a:hover .door-visual,.hero-doors>a:focus-visible .door-visual{border-color:#e4d9ffa6;box-shadow:0 0 34px -6px #d6c7ff73}
 .hero-doors>a:hover strong{color:#fff}
 
-@media(max-width:1000px){
-  .home-hero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:0}
-  .hero-stage{--beam-top:0px;--beam-height:100%;--lamp:#0000;max-width:680px;padding-top:44px}
-  .hero-stage .lit-beam{mask-image:linear-gradient(#0000,#000 22%,#000b 62%,#0000)}
-}
-@media(max-width:760px){
-  .home-hero{--hero-edge:20px;--hero-inset:28px}
+@media(max-width:900px){
   .hero-doors{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero-doors>a{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 14px 20px 0}
   .hero-doors>a+a{padding-left:0;border-left:0}
-  .hero-doors>a:nth-child(2n){padding-left:16px;border-left:1px solid var(--line)}
+  .hero-doors>a:nth-child(2n){padding-left:clamp(14px,2.4vw,24px);border-left:1px solid var(--line)}
   .hero-doors>a:nth-child(n+3){border-top:1px solid var(--line)}
-  .stage-index{gap:0 20px}
+}
+/* On phones the wall keeps a lit band across the top; the copy sits below it, in the shade. */
+@media(max-width:760px){
+  .home-hero{--hero-edge:20px;--hero-inset:28px;padding-top:clamp(190px,30svh,260px)}
+  .hero-wall{top:-24%;right:-70%;bottom:-20%;left:-30%}
+  .hero-shade{transform:translate(-20%,-43.5%)}
+  .hero-veil{background:linear-gradient(#15141800 6%,#151418b3 22%,#151418f0 34%,var(--bg) 55%)}
+  .home-hero h1{font-size:clamp(40px,13.4vw,92px)}
+  .hero-doors>a{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 14px 20px 0}
+  .hero-doors>a:nth-child(2n){padding-left:16px}
 }
 
 /* ─── Home: chapters ──────────────────────────────────────────────────────── */
@@ -1075,16 +1085,14 @@ html:not(.has-js) .search-trigger{display:none}
   .hero-title-line+.hero-title-line [data-hero-line]{--reveal-delay:280ms}
   .home-hero .hero-description{--reveal-delay:440ms}
   .home-hero .hero-actions{--reveal-delay:600ms}
-  /* The light comes on, the stage rises into it, then the doors open one after another. */
-  .is-entering .lit-beam{animation:light-on 2.2s var(--ease) 120ms backwards}
-  .is-entering .stage-devices{--reveal-offset:44px;animation:content-reveal 1.7s var(--ease) 420ms backwards}
-  .is-entering .stage-index{animation:content-reveal 1.4s var(--ease) 760ms backwards}
+  /* The wall emerges from the dark while the light sweeps across it, then the doors open in turn. */
+  .is-entering .hero-wall{animation:wall-in 2.6s var(--ease) backwards}
   .is-entering .hero-doors>a{animation:content-reveal 1.3s var(--ease) var(--door-delay,880ms) backwards}
   .hero-doors>a:nth-child(2){--door-delay:960ms}
   .hero-doors>a:nth-child(3){--door-delay:1040ms}
   .hero-doors>a:nth-child(4){--door-delay:1120ms}
 }
-@keyframes light-on{from{opacity:0;scale:1 .55}}
+@keyframes wall-in{from{opacity:0;scale:1.06}}
 @keyframes content-reveal{
   from{opacity:0;translate:0 var(--reveal-offset,clamp(14px,2vw,28px))}
   to{opacity:1;translate:0 0}
@@ -1140,15 +1148,11 @@ html.motion-off{scroll-behavior:auto}
 }
 
 @media screen{
-  /* Hero: the copy recedes and fades, the second title line lags a little, the light dims
-     and the stage drifts up against the scroll.
-     The lag moves the children rather than .hero-content itself, and uses transform so it composes
-     with the intro's translate. */
+  /* Hero: the copy fades where it stands (so it never runs into the links below it), while the
+     wall's columns slide past each other in opposite directions. */
   .scrub-on .home-hero .hero-content{opacity:clamp(0,calc((var(--scrub) - .2) / .55),1)}
-  .scrub-on .home-hero .hero-content>*{transform:translateY(calc((1 - var(--scrub)) * 16vh))}
-  .scrub-on .home-hero .hero-title-line+.hero-title-line{translate:0 calc((1 - var(--scrub)) * 3.5vh)}
-  .scrub-on .home-hero .lit-beam{opacity:clamp(.25,var(--scrub),1)}
-  .scrub-on .home-hero .stage-devices{translate:0 calc((1 - var(--scrub)) * -6vh)}
+  .scrub-on .home-hero .wall-col:nth-child(odd){translate:0 calc((1 - var(--scrub)) * -16vh)}
+  .scrub-on .home-hero .wall-col:nth-child(even){translate:0 calc((1 - var(--scrub)) * 10vh)}
 
   /* Chapter backdrops drift behind the content. */
   .scrub-on .journey-atmosphere{translate:0 calc(var(--scroll-pass) * 9vh);rotate:calc(var(--scroll-pass) * 8deg)}

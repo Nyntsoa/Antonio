@@ -1,5 +1,3 @@
-from urllib.parse import urlsplit
-
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -121,9 +119,13 @@ class Project(models.Model):
         return static(f"{asset}-960.webp") if asset else ""
 
     @property
-    def live_host(self):
-        """The public site's host name, shown in the hero's browser bar."""
-        return (urlsplit(self.live_url).hostname or "") if self.live_url else ""
+    def small_preview_url(self):
+        """A light desktop preview (640 px wide), for the home hero's wall of projects."""
+        from django.templatetags.static import static
+        asset = PROJECT_PREVIEW_ASSETS.get(self.slug)
+        if asset:
+            return static(f"{asset}-640.webp")
+        return self.cover.url if self.cover else ""
 
     @cached_property
     def mobile_preview_url(self):
