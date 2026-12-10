@@ -57,7 +57,13 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     elif screen == "home":
         projects = Project.objects.public().select_related("category")
         context["featured_projects"] = list(projects.filter(featured=True)[:2]) or list(projects[:2])
-        context["skill_groups"] = skill_groups(Skill.objects.filter(active=True))
+        context["project_count"] = projects.count()
+        groups = skill_groups(Skill.objects.filter(active=True))
+        context["skill_groups"] = groups
+        # A few primary skills that have a brand icon, previewed in the hero's skills link.
+        context["hero_skills"] = [
+            skill for group in groups for skill in group["skills"] if skill["primary"] and skill["icon"]
+        ][:4]
         context["experiences"] = EXPERIENCES
     elif screen == "contact":
         context["form"] = form if form is not None else ContactForm()

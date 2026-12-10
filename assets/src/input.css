@@ -178,71 +178,144 @@ html:not(.has-js) .search-trigger{display:none}
 }
 @media(max-width:360px){.page-intro h1{font-size:35px}}
 
+/* ─── Light signature ───────────────────────────────────────────────────────
+   One lilac light, shared by every page: .lit-beam is a soft cone falling from a lamp above,
+   pooling below; .lit-media is a frame that light catches on its top edge. Place .lit-beam as
+   the first child of a .lit-stage. --beam-x moves the lamp, --beam-tilt swings it. */
+.lit-stage{position:relative;isolation:isolate}
+.lit-beam{
+  position:absolute;z-index:-1;top:var(--beam-top,0px);left:var(--beam-x,50%);
+  width:var(--beam-width,100%);height:var(--beam-height,140%);pointer-events:none;
+  translate:-50% 0;transform-origin:50% 0;rotate:var(--beam-tilt,0deg);
+  background:
+    radial-gradient(ellipse 15% 4.5% at 50% 0,var(--lamp,#efe9ff66),transparent),
+    conic-gradient(from 180deg at 50% 0,#d6c7ff38,#d6c7ff17 13deg,#0000 26deg 334deg,#d6c7ff17 347deg,#d6c7ff38),
+    radial-gradient(ellipse 44% 13% at 50% 74%,#d6c7ff1c,#0000 72%);
+  mask-image:linear-gradient(#000 20%,#000b 58%,#0000);
+  transition:rotate 1.6s var(--ease);
+}
+.lit-media{
+  position:relative;overflow:hidden;
+  border:1px solid #ffffff1c;border-top-color:#e4d9ff8f;
+  box-shadow:0 -24px 70px -34px #d6c7ff5c,0 60px 110px -50px #000;
+}
+.lit-media::after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(#d6c7ff24,#0000 34%);
+}
+
+/* Where the light falls on each page: on the title, which sits left on the project pages. */
+.page-intro.lit-stage{--beam-x:24%;--beam-width:min(100%,900px);--beam-top:-60px;--beam-height:calc(100% + 140px)}
+.case-heading.lit-stage{--beam-x:26%;--beam-width:min(100%,900px);--beam-top:-60px;--beam-height:calc(100% + 120px)}
+.contact-banner.lit-stage{--beam-height:130%}
+.utility-window.lit-stage{--beam-x:30%;--beam-height:min(130%,760px)}
+.case-hero.lit-media{border-top-color:#e4d9ff8f}
+
 /* ─── Home: hero ────────────────────────────────────────────────────────────
-   The hero shows its own construction: the 12-column grid the page is laid on, and an inspector
-   that outlines each element with its real size, the way a browser's dev tools do. Copy is
-   anchored to the bottom so the columns read across the open space above it. */
+   Identity on the left; on the right, the featured projects lit on a stage (the real site in a
+   browser, its mobile view beside it), switched from the names below them; along the bottom,
+   one link to each part of the portfolio with a preview of what it holds. */
 .home-hero{
-  --hero-inset:clamp(34px,5vw,72px);
+  --hero-inset:clamp(30px,4.4vw,64px);
   --hero-edge:calc(max(var(--side),(100% - var(--content-max)) / 2) + var(--chapter-gutter));
-  --hero-gap:clamp(12px,1.8vw,24px);
   position:relative;isolation:isolate;overflow:hidden;
-  display:flex;flex-direction:column;
-  min-height:max(560px,calc(100svh - var(--header-height)));
-  padding:var(--hero-inset) var(--hero-edge) clamp(32px,4.6vw,64px);
-  border-bottom:1px solid var(--line);
-  background:var(--panel);
+  display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);grid-template-rows:minmax(0,1fr) auto;
+  column-gap:clamp(28px,5vw,80px);align-items:center;
+  min-height:max(620px,calc(100svh - var(--header-height)));
+  padding:var(--hero-inset) var(--hero-edge) 0;
+  border-bottom:1px solid var(--line);background:var(--panel);
 }
-.hero-grid{
-  position:absolute;z-index:-1;inset:0 var(--hero-edge);pointer-events:none;
-  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--hero-gap);
-  mask-image:linear-gradient(#0000,#000 22%,#000 58%,#0007);
-}
-.hero-grid>span{border-inline:1px dashed #d6c7ff2b;background:#d6c7ff09;transform-origin:top}
-.hero-content{flex:1;display:flex;flex-direction:column;min-width:0}
-.hero-name{width:fit-content;margin-bottom:clamp(48px,9vh,110px);color:var(--silver);font-size:15px;font-weight:500}
+.hero-content{min-width:0;container-type:inline-size}
+.hero-name{color:var(--silver);font-size:15px;font-weight:500}
 .home-hero h1{
-  width:fit-content;margin:auto 0 0 -.055em;padding-right:.05em;
-  color:var(--ink);font-size:clamp(46px,12.4vw,180px);font-weight:620;line-height:.9;letter-spacing:-.065em;
+  margin:18px 0 0 -.05em;color:var(--ink);
+  font-size:clamp(38px,16.4cqi,96px);font-weight:620;line-height:.92;letter-spacing:-.06em;
 }
 .hero-title-line,.hero-title-line>[data-hero-line]{display:block}
-.hero-foot{
-  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--hero-gap);row-gap:24px;align-items:end;
-  margin-top:clamp(28px,3.6vw,48px);
-}
-.hero-description{grid-column:1/span 5;max-width:44ch;color:var(--muted);font-size:clamp(15px,1.35vw,18px);line-height:1.6}
-.hero-actions{grid-column:8/-1;justify-self:end;display:flex;flex-wrap:wrap;gap:10px}
+.hero-title-line{white-space:nowrap}
+.hero-description{max-width:38ch;margin:24px 0 30px;color:var(--muted);font-size:clamp(15px,1.3vw,18px);line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hero-actions svg{width:16px;height:16px;transition:transform var(--dur-move) var(--ease)}
 
-/* The inspector: a tinted box with a size tag, moved over whatever is pointed at or focused. */
-.hero-inspector{
-  position:absolute;z-index:2;top:0;left:0;width:0;height:0;pointer-events:none;opacity:0;
-  background:#d6c7ff1a;box-shadow:inset 0 0 0 1px #d6c7ffb8;
-  transition:opacity .45s var(--ease),translate var(--dur-move) var(--ease),width var(--dur-move) var(--ease),height var(--dur-move) var(--ease);
+/* The stage */
+.hero-stage{
+  --beam-top:calc(-1 * var(--hero-inset) - 2px);--beam-height:calc(100% + var(--hero-inset) + 30px);--beam-width:130%;
+  min-width:0;padding-top:clamp(28px,4vw,56px);
 }
-.hero-inspector.is-visible{opacity:1}
-.hero-inspector.is-jump{transition:opacity .45s var(--ease)}
-.hero-inspector-tag{
-  position:absolute;left:-1px;bottom:calc(100% + 8px);display:flex;align-items:baseline;white-space:nowrap;
-  padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);box-shadow:0 14px 30px -14px #000;
-  color:var(--muted);font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums;
+.stage-devices{display:grid;padding:0 7% 7% 0}
+.stage-slide{
+  grid-area:1/1;position:relative;display:block;opacity:0;scale:.985;
+  transition:opacity var(--dur-move) var(--ease),scale var(--dur-slow) var(--ease),visibility 0s var(--dur-move);
+  visibility:hidden;
 }
-.hero-inspector-tag b{color:var(--accent);font-weight:600}
-.hero-inspector-tag span{color:var(--silver)}
-.hero-inspector-tag em{margin-left:12px;font-style:normal}
-.hero-inspector.is-below .hero-inspector-tag{top:calc(100% + 8px);bottom:auto}
-.hero-inspector.is-end .hero-inspector-tag{right:-1px;left:auto}
+.stage-slide.is-current{opacity:1;scale:1;visibility:visible;transition-delay:0s}
+.stage-browser{display:block;border-radius:14px;background:var(--bg)}
+.stage-bar{
+  display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-bottom:1px solid #ffffff12;
+  color:var(--muted);font-size:12px;
+}
+.stage-bar i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.stage-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-screen{display:block;aspect-ratio:16/10;overflow:hidden;background:#131216}
+.stage-screen>img{width:100%;height:100%;object-fit:cover;object-position:top}
+.stage-screen>.project-no-image{height:100%;min-height:0}
+.stage-phone{
+  position:absolute;right:0;bottom:0;width:23%;aspect-ratio:390/760;
+  border:5px solid var(--bg);border-top-color:var(--bg);border-radius:24px;background:var(--bg);
+  outline:1px solid #e4d9ff59;
+}
+.stage-phone>img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:19px}
+.stage-index{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px}
+.stage-index a{
+  display:flex;align-items:baseline;gap:10px;min-height:44px;padding-top:12px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:13px;transition:color var(--dur-hover) var(--ease),border-color var(--dur-hover) var(--ease);
+}
+.stage-index a>span:first-child{color:var(--silver);font-size:16px;font-weight:560;letter-spacing:-.02em}
+.stage-index a:hover,.stage-index a.is-current{border-top-color:var(--accent);color:var(--silver)}
+.stage-index a.is-current>span:first-child{color:var(--ink)}
 
-@media(max-width:900px){
-  .hero-description{grid-column:1/span 10}
-  .hero-actions{grid-column:1/-1;justify-self:start}
+/* One link to each part of the portfolio */
+.hero-doors{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line);
+}
+.hero-doors>a{
+  display:flex;align-items:center;gap:16px;min-width:0;padding:clamp(16px,1.8vw,22px) 18px clamp(16px,1.8vw,22px) 0;
+  color:var(--muted);font-size:13px;line-height:1.4;
+}
+.hero-doors>a+a{padding-left:clamp(14px,1.8vw,24px);border-left:1px solid var(--line)}
+.door-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.door-text strong{color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.02em}
+.door-visual{
+  position:relative;display:grid;place-items:center;flex-shrink:0;width:64px;height:46px;overflow:hidden;
+  border:1px solid #ffffff1a;border-top-color:#e4d9ff59;border-radius:9px;background:var(--panel-raised);
+  transition:box-shadow var(--dur-move) var(--ease),border-color var(--dur-move) var(--ease);
+}
+.door-visual img{width:100%;height:100%;object-fit:cover;object-position:top}
+.door-projects{display:block}
+.door-projects>img,.door-projects>.project-no-image{position:absolute;width:76%;height:76%;border-radius:5px}
+.door-projects>:first-child{top:5px;left:5px;z-index:1;box-shadow:0 6px 14px -4px #000}
+.door-projects>:nth-child(2){right:5px;bottom:5px;opacity:.7}
+.door-projects>.project-no-image{min-height:0;font-size:0}
+.door-skills{grid-template-columns:repeat(2,18px);gap:4px 8px;color:var(--silver)}
+.door-skills svg{width:16px;height:16px;fill:currentColor}
+.door-contact{background:var(--accent-surface);color:var(--accent)}
+.hero-doors>a:hover .door-visual,.hero-doors>a:focus-visible .door-visual{border-color:#e4d9ffa6;box-shadow:0 0 34px -6px #d6c7ff73}
+.hero-doors>a:hover strong{color:#fff}
+
+@media(max-width:1000px){
+  .home-hero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;min-height:0}
+  .hero-stage{--beam-top:0px;--beam-height:100%;--lamp:#0000;max-width:680px;padding-top:44px}
+  .hero-stage .lit-beam{mask-image:linear-gradient(#0000,#000 22%,#000b 62%,#0000)}
 }
 @media(max-width:760px){
-  .home-hero{--hero-edge:20px;--hero-gap:12px}
-  .hero-grid,.hero-foot{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hero-grid>span:nth-child(n+5){display:none}
-  .home-hero h1{font-size:clamp(40px,13.6vw,104px)}
-  .hero-description{grid-column:1/-1}
+  .home-hero{--hero-edge:20px;--hero-inset:28px}
+  .hero-doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-doors>a{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 14px 20px 0}
+  .hero-doors>a+a{padding-left:0;border-left:0}
+  .hero-doors>a:nth-child(2n){padding-left:16px;border-left:1px solid var(--line)}
+  .hero-doors>a:nth-child(n+3){border-top:1px solid var(--line)}
+  .stage-index{gap:0 20px}
 }
 
 /* ─── Home: chapters ──────────────────────────────────────────────────────── */
@@ -857,7 +930,7 @@ html:not(.has-js) .search-trigger{display:none}
 .contact-banner{
   position:relative;isolation:isolate;overflow:hidden;max-width:920px;margin-inline:auto;
   padding:clamp(24px,4vw,44px) 20px;border:1px solid var(--line);border-radius:var(--radius);text-align:center;
-  background:radial-gradient(ellipse at 87% 7%,#3b2e50,transparent 60%),var(--panel);
+  background:var(--panel);
 }
 .contact-banner h1{margin:0 0 18px;font-size:clamp(38px,4.6vw,68px)}
 .contact-banner>p{max-width:56ch;margin-inline:auto;color:var(--muted);font-size:17px}
@@ -1002,21 +1075,16 @@ html:not(.has-js) .search-trigger{display:none}
   .hero-title-line+.hero-title-line [data-hero-line]{--reveal-delay:280ms}
   .home-hero .hero-description{--reveal-delay:440ms}
   .home-hero .hero-actions{--reveal-delay:600ms}
-  /* The grid columns are drawn first, left to right, then the copy settles onto them. */
-  .is-entering .hero-grid>span{animation:hero-column-in 1.2s var(--ease) var(--column-delay,0ms) backwards}
-  .hero-grid>span:nth-child(2){--column-delay:40ms}
-  .hero-grid>span:nth-child(3){--column-delay:80ms}
-  .hero-grid>span:nth-child(4){--column-delay:120ms}
-  .hero-grid>span:nth-child(5){--column-delay:160ms}
-  .hero-grid>span:nth-child(6){--column-delay:200ms}
-  .hero-grid>span:nth-child(7){--column-delay:240ms}
-  .hero-grid>span:nth-child(8){--column-delay:280ms}
-  .hero-grid>span:nth-child(9){--column-delay:320ms}
-  .hero-grid>span:nth-child(10){--column-delay:360ms}
-  .hero-grid>span:nth-child(11){--column-delay:400ms}
-  .hero-grid>span:nth-child(12){--column-delay:440ms}
+  /* The light comes on, the stage rises into it, then the doors open one after another. */
+  .is-entering .lit-beam{animation:light-on 2.2s var(--ease) 120ms backwards}
+  .is-entering .stage-devices{--reveal-offset:44px;animation:content-reveal 1.7s var(--ease) 420ms backwards}
+  .is-entering .stage-index{animation:content-reveal 1.4s var(--ease) 760ms backwards}
+  .is-entering .hero-doors>a{animation:content-reveal 1.3s var(--ease) var(--door-delay,880ms) backwards}
+  .hero-doors>a:nth-child(2){--door-delay:960ms}
+  .hero-doors>a:nth-child(3){--door-delay:1040ms}
+  .hero-doors>a:nth-child(4){--door-delay:1120ms}
 }
-@keyframes hero-column-in{from{opacity:0;scale:1 0}}
+@keyframes light-on{from{opacity:0;scale:1 .55}}
 @keyframes content-reveal{
   from{opacity:0;translate:0 var(--reveal-offset,clamp(14px,2vw,28px))}
   to{opacity:1;translate:0 0}
@@ -1072,13 +1140,15 @@ html.motion-off{scroll-behavior:auto}
 }
 
 @media screen{
-  /* Hero: the copy recedes and fades, the second title line lags a little, the grid fades out.
+  /* Hero: the copy recedes and fades, the second title line lags a little, the light dims
+     and the stage drifts up against the scroll.
      The lag moves the children rather than .hero-content itself, and uses transform so it composes
      with the intro's translate. */
   .scrub-on .home-hero .hero-content{opacity:clamp(0,calc((var(--scrub) - .2) / .55),1)}
   .scrub-on .home-hero .hero-content>*{transform:translateY(calc((1 - var(--scrub)) * 16vh))}
   .scrub-on .home-hero .hero-title-line+.hero-title-line{translate:0 calc((1 - var(--scrub)) * 3.5vh)}
-  .scrub-on .home-hero .hero-grid{opacity:clamp(0,calc((var(--scrub) - .1) / .6),1)}
+  .scrub-on .home-hero .lit-beam{opacity:clamp(.25,var(--scrub),1)}
+  .scrub-on .home-hero .stage-devices{translate:0 calc((1 - var(--scrub)) * -6vh)}
 
   /* Chapter backdrops drift behind the content. */
   .scrub-on .journey-atmosphere{translate:0 calc(var(--scroll-pass) * 9vh);rotate:calc(var(--scroll-pass) * 8deg)}

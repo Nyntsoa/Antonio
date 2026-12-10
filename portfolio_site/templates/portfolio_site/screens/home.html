@@ -1,20 +1,59 @@
-<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title" data-hero>
-  <div class="hero-grid" aria-hidden="true">{% for column in "123456789012" %}<span></span>{% endfor %}</div>
+{% load static %}
+<section class="hero home-hero" id="home" data-scrub="exit" tabindex="-1" aria-labelledby="home-title">
   <div class="hero-content">
-    <p class="hero-name" data-hero-name data-inspect>{{ site_profile.name }}, {{ site_profile.location|default:'Madagascar' }}</p>
-    <h1 id="home-title" data-inspect>
+    <p class="hero-name" data-hero-name>{{ site_profile.name }}, {{ site_profile.location|default:'Madagascar' }}</p>
+    <h1 id="home-title">
       <span class="hero-title-line"><span data-hero-line>Développeur</span></span>
       <span class="hero-title-line"><span data-hero-line>web full stack</span></span>
     </h1>
-    <div class="hero-foot">
-      <p class="hero-description" data-inspect>Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
-      <div class="hero-actions">
-        <a class="button button-accent" href="{% url 'project_list' %}" data-inspect>Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
-        <a class="button" href="{% url 'contact' %}" data-inspect>Me contacter</a>
-      </div>
+    <p class="hero-description">Je conçois et développe des sites et des applications web, de l’interface à la mise en ligne.</p>
+    <div class="hero-actions">
+      <a class="button button-accent" href="{% url 'project_list' %}">Voir mes projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>
+      <a class="button" href="{% url 'contact' %}">Me contacter</a>
     </div>
   </div>
-  <div class="hero-inspector" data-hero-inspector aria-hidden="true">
-    <span class="hero-inspector-tag"><b data-inspector-tag></b><span data-inspector-selector></span><em data-inspector-size></em></span>
+
+  {% if featured_projects %}
+  <div class="hero-stage lit-stage" data-hero-stage>
+    <span class="lit-beam" aria-hidden="true"></span>
+    <div class="stage-devices">
+      {% for project in featured_projects %}
+      <a class="stage-slide{% if forloop.first %} is-current{% endif %}" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true" data-stage-slide>
+        <span class="stage-browser lit-media">
+          <span class="stage-bar"><i></i><span>{{ project.live_host|default:project.title }}</span></span>
+          <span class="stage-screen">{% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 1000px) 92vw, 640px' image_loading=forloop.first|yesno:'eager,lazy' %}</span>
+        </span>
+        {% if project.mobile_preview_url %}<span class="stage-phone lit-media"><img src="{{ project.mobile_preview_url }}" alt="" width="390" height="844" loading="{{ forloop.first|yesno:'eager,lazy' }}" decoding="async"></span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% if featured_projects|length > 1 %}
+    <ul class="stage-index" aria-label="Projets à la une">
+      {% for project in featured_projects %}
+      <li><a class="{% if forloop.first %}is-current{% endif %}" href="{{ project.get_absolute_url }}" data-stage-link><span>{{ project.title }}</span><span>{{ project.category.name }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </div>
+  {% endif %}
+
+  <nav class="hero-doors" aria-label="Explorer le portfolio">
+    <a href="{% url 'project_list' %}">
+      <span class="door-visual door-projects" aria-hidden="true">{% for project in featured_projects %}{% include 'portfolio_site/includes/project_image.html' with image_sizes='80px' %}{% endfor %}</span>
+      <span class="door-text"><strong>Projets</strong><span>{% if project_count %}{{ project_count }} réalisation{{ project_count|pluralize }} à découvrir{% else %}Mes réalisations{% endif %}</span></span>
+    </a>
+    <a href="{% url 'home' %}#skills">
+      {% static 'portfolio_site/icons/skill-brands.svg' as skill_brands %}
+      <span class="door-visual door-skills" aria-hidden="true">{% for skill in hero_skills %}<svg viewBox="0 0 24 24" focusable="false"><use href="{{ skill_brands }}#{{ skill.icon }}"></use></svg>{% empty %}{% include 'portfolio_site/includes/icon.html' with icon='code' %}{% endfor %}</span>
+      <span class="door-text"><strong>Compétences</strong><span>Interfaces, API et déploiement</span></span>
+    </a>
+    <a href="{% url 'home' %}#about">
+      <span class="door-visual door-about" aria-hidden="true">{% if site_profile.photo %}<img src="{{ site_profile.photo.url }}"{% if site_profile.photo_srcset %} srcset="{{ site_profile.photo_srcset }}" sizes="80px"{% endif %} alt="" width="960" height="720" loading="lazy" decoding="async">{% else %}<img src="{% static 'portfolio_site/images/portrait-320.webp' %}" alt="" width="320" height="240" loading="lazy" decoding="async">{% endif %}</span>
+      <span class="door-text"><strong>À propos</strong><span>Parcours et façon de travailler</span></span>
+    </a>
+    <a href="{% url 'contact' %}">
+      <span class="door-visual door-contact" aria-hidden="true">{% include 'portfolio_site/includes/icon.html' with icon='mail' %}</span>
+      <span class="door-text"><strong>Contact</strong><span>Parlons de votre projet</span></span>
+    </a>
+  </nav>
 </section>

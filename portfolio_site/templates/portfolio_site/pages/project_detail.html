@@ -1,7 +1,8 @@
 {% load static %}
 {% with images=project.images.all cover_url=project.preview_url %}
 <article class="project-detail project-universe-{{ project.slug }}" data-case-title="{{ project.title }}">
-  <header class="case-heading" data-scrub="exit">
+  <header class="case-heading lit-stage" data-scrub="exit">
+    <span class="lit-beam" aria-hidden="true"></span>
     <div><p class="eyebrow">{{ project.category.name }}</p><h1>{{ project.title }}</h1><p>{{ project.summary }}</p></div>
     <div class="case-heading-actions">
       {% if project.live_url %}<a class="button" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Visiter le site {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</a>{% endif %}
@@ -10,7 +11,7 @@
   </header>
 
   {% if cover_url %}
-  <figure class="case-hero" data-scrub="pass">
+  <figure class="case-hero lit-media" data-scrub="pass">
     <a href="{{ cover_url }}" data-lightbox data-caption="{{ project.title }} · Accueil">{% include 'portfolio_site/includes/project_image.html' with image_loading='eager' image_sizes='(max-width: 972px) 94vw, 920px' %}</a>
     <figcaption>{{ project.title }} · Accueil</figcaption>
   </figure>

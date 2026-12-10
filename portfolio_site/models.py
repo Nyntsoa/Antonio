@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -95,6 +97,7 @@ class Project(models.Model):
         self.__dict__.pop("cover_srcset", None)
         self.__dict__.pop("static_preview_url", None)
         self.__dict__.pop("static_preview_srcset", None)
+        self.__dict__.pop("mobile_preview_url", None)
         new_cover = bool(self.cover and getattr(self.cover, "_file", None))
         super().save(*args, **kwargs)
         if new_cover:
@@ -116,6 +119,17 @@ class Project(models.Model):
         from django.templatetags.static import static
         asset = PROJECT_PREVIEW_ASSETS.get(self.slug)
         return static(f"{asset}-960.webp") if asset else ""
+
+    @property
+    def live_host(self):
+        """The public site's host name, shown in the hero's browser bar."""
+        return (urlsplit(self.live_url).hostname or "") if self.live_url else ""
+
+    @cached_property
+    def mobile_preview_url(self):
+        from django.templatetags.static import static
+        asset = PROJECT_PREVIEW_ASSETS.get(self.slug)
+        return static(f"{asset}-mobile.webp") if asset else ""
 
     @cached_property
     def static_preview_srcset(self):

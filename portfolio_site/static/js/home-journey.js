@@ -80,95 +80,45 @@
   queueLayout();
 })();
 
-// Hero inspector: outlines an element of the hero with its tag and real size, like a browser's
-// dev tools. It tours the hero once after the intro, then follows the pointer and keyboard focus.
+// Hero stage: the project names switch which project is lit, and on a fine pointer the light
+// swings a few degrees toward the pointer. Only transforms change, and the hero's bounds are
+// read on entry, never while scrolling.
 (() => {
   'use strict';
 
-  const hero = document.querySelector('[data-hero]');
-  const box = hero?.querySelector('[data-hero-inspector]');
-  if (!box) return;
+  const stage = document.querySelector('[data-hero-stage]');
+  if (!stage) return;
 
-  const tag = box.querySelector('[data-inspector-tag]');
-  const selector = box.querySelector('[data-inspector-selector]');
-  const size = box.querySelector('[data-inspector-size]');
+  const hero = stage.closest('.home-hero');
+  const slides = [...stage.querySelectorAll('[data-stage-slide]')];
+  const links = [...stage.querySelectorAll('[data-stage-link]')];
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  let current = null;
-  let hideTimer = 0;
-  let tourTimers = [];
 
-  function show(element) {
-    clearTimeout(hideTimer);
-    const area = hero.getBoundingClientRect();
-    const bounds = element.getBoundingClientRect();
-    const x = bounds.left - area.left;
-    const y = bounds.top - area.top;
-    tag.textContent = element.tagName.toLowerCase();
-    selector.textContent = element.id ? `#${element.id}` : [...element.classList].map(name => `.${name}`).join('');
-    size.textContent = `${Math.round(bounds.width)} × ${Math.round(bounds.height)}`;
-    // Appearing from hidden, the box jumps into place; between elements it glides.
-    box.classList.toggle('is-jump', !current);
-    box.classList.toggle('is-below', y < 44);
-    box.classList.toggle('is-end', x + box.firstElementChild.offsetWidth > area.width - 8);
-    box.style.translate = `${x}px ${y}px`;
-    box.style.width = `${bounds.width}px`;
-    box.style.height = `${bounds.height}px`;
-    box.classList.add('is-visible');
-    current = element;
+  function select(index) {
+    slides.forEach((slide, position) => slide.classList.toggle('is-current', position === index));
+    links.forEach((link, position) => link.classList.toggle('is-current', position === index));
   }
 
-  function hide() {
-    clearTimeout(hideTimer);
-    box.classList.remove('is-visible');
-    current = null;
-  }
+  links.forEach((link, index) => {
+    link.addEventListener('pointerenter', () => select(index));
+    link.addEventListener('focus', () => select(index));
+  });
 
-  // A short delay keeps the box from flickering out while the pointer crosses a gap.
-  function scheduleHide() {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(hide, 160);
-  }
-
-  function stopTour() {
-    tourTimers.forEach(clearTimeout);
-    tourTimers = [];
-  }
-
-  hero.addEventListener('pointerover', event => {
+  let bounds = null;
+  let frame = 0;
+  let tilt = 0;
+  hero.addEventListener('pointerenter', () => { bounds = null; });
+  hero.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch' || !finePointer.matches) return;
-    stopTour();
-    const target = event.target.closest('[data-inspect]');
-    if (target) {
-      if (target !== current) show(target);
-      else clearTimeout(hideTimer);
-    } else if (current) {
-      scheduleHide();
-    }
-  });
-  hero.addEventListener('pointerleave', () => { if (!tourTimers.length) scheduleHide(); });
-  hero.addEventListener('focusin', event => {
-    stopTour();
-    const target = event.target.closest('[data-inspect]');
-    if (target && event.target.matches(':focus-visible')) show(target);
-  });
-  hero.addEventListener('focusout', scheduleHide);
-  // The box is placed in hero coordinates and the copy moves on scroll, so it steps aside.
-  window.addEventListener('scroll', () => {
-    if (!current && !tourTimers.length) return;
-    stopTour();
-    hide();
-  }, {passive: true});
-  window.addEventListener('resize', () => { if (current) hide(); });
-
-  // The tour runs only with the page-load intro, once each line has settled.
-  if (hero.classList.contains('is-entering')) {
-    const steps = ['.hero-name', 'h1', '.hero-description', '.button-accent']
-      .map(query => hero.querySelector(query)).filter(Boolean);
-    let time = 1700;
-    steps.forEach(step => {
-      tourTimers.push(setTimeout(() => show(step), time));
-      time += 850;
+    bounds ||= hero.getBoundingClientRect();
+    // The lamp hangs above the stage: the pointer on its left swings the beam left.
+    tilt = ((event.clientX - bounds.left) / bounds.width - .62) * -9;
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      stage.style.setProperty('--beam-tilt', `${tilt.toFixed(2)}deg`);
     });
-    tourTimers.push(setTimeout(() => { tourTimers = []; hide(); }, time + 500));
-  }
+  }, {passive: true});
+  hero.addEventListener('pointerleave', () => stage.style.removeProperty('--beam-tilt'));
+  window.addEventListener('scroll', () => { bounds = null; }, {passive: true});
+  window.addEventListener('resize', () => { bounds = null; });
 })();

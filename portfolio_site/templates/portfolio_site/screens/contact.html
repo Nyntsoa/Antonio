@@ -1,5 +1,6 @@
 <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-  <div class="contact-banner silver-panel" data-reveal>
+  <div class="contact-banner silver-panel lit-stage" data-reveal>
+    <span class="lit-beam" aria-hidden="true"></span>
     <h1 id="contact-title">Contact</h1>
     <p>Un projet web, une collaboration ou une question sur mes réalisations ? Écrivez-moi.</p>
     {% if site_profile.email %}<a class="button" href="mailto:{{ site_profile.email }}">Envoyer un e-mail <span class="button-icon">{% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span></a>{% endif %}
