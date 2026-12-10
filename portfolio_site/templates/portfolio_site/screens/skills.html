@@ -10,12 +10,12 @@
   </nav>
   {% endif %}
   {% static 'portfolio_site/icons/skill-brands.svg' as skill_brands %}
-  <div class="skill-posters" data-skill-story>
-    <div class="skill-story-stage" data-skill-stage>
+  <div class="skill-posters scroll-story" data-story>
+    <div class="skill-story-stage story-stage" data-story-stage>
       {% for group in skill_groups %}
-      <article class="skill-poster" aria-labelledby="skills-title-{{ group.key }}" tabindex="-1" data-skill-poster>
-        <span class="skill-story-stop" id="skills-{{ group.key }}" aria-hidden="true"></span>
-        <div class="capability-card feature-panel skill-poster-art">
+      <article class="skill-poster" aria-labelledby="skills-title-{{ group.key }}" tabindex="-1" data-story-panel>
+        <span class="story-stop" id="skills-{{ group.key }}" aria-hidden="true"></span>
+        <div class="capability-card feature-panel skill-poster-art" data-story-art>
           <header class="capability-copy">
             <span class="capability-icon">{% include 'portfolio_site/includes/icon.html' with icon=group.icon %}</span>
             <h3 id="skills-title-{{ group.key }}">{{ group.name }}</h3>

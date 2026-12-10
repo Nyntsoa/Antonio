@@ -16,7 +16,12 @@
     <h2 id="selection-title"><span class="scrub-line">Projets sélectionnés<span class="selection-count" aria-hidden="true">({{ featured_projects|length|stringformat:"02d" }})</span></span></h2>
     <a class="selection-all" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a>
   </header>
-  <div class="feature-list">{% for project in featured_projects %}{% include 'portfolio_site/includes/featured_project.html' %}{% endfor %}</div>
+  <div class="feature-list scroll-story" data-story data-story-reveal>
+    <div class="feature-stage story-stage" data-story-stage>
+      {% for project in featured_projects %}{% include 'portfolio_site/includes/featured_project.html' %}{% endfor %}
+      <div class="feature-progress" aria-hidden="true">{% for project in featured_projects %}<span data-story-dot>{{ forloop.counter|stringformat:"02d" }}</span>{% endfor %}</div>
+    </div>
+  </div>
 </section>
 {% endif %}
 {% include 'portfolio_site/includes/website-demo.html' %}
