@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  // Skills scroll story: the posters sit in a pinned stage and only one is shown at a time.
+  // Scrolling picks the poster; the change itself is a timed CSS transition (the old poster
+  // leaves completely before the next one arrives), and once scrolling stops the page glides
+  // on to the next poster in the scroll direction.
   const story = document.querySelector('[data-skill-story]');
   const stage = story?.querySelector('[data-skill-stage]');
   const slides = [...(stage?.querySelectorAll('[data-skill-poster]') || [])];
@@ -19,20 +23,27 @@
   story.prepend(stops);
   story.style.setProperty('--story-steps', panels.length - 1);
 
+  // Share of one step the scroll must travel before the page carries on to the next poster.
+  const SNAP_THRESHOLD = .08;
+  const SETTLE_DELAY = 160;
+
   let enabled = false;
   let needsLayout = true;
   let initial = true;
   let frame = 0;
   let pinnedTop = 0;
+  let storyTop = 0;
   let scrollStep = 0;
-  let lastPosition = -1;
-  let currentIndex = 0;
+  let position = 0;
+  let currentIndex = -1;
   let restingIndex = 0;
   let settleTimer = 0;
-  // Distance (in posters) over which a poster fades out; below .5 two posters never show at once.
-  const FADE_REACH = .42;
-  const HOLD = .06;
-  const SNAP_THRESHOLD = .08;
+
+  function pageTop(element) {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+    return top;
+  }
 
   function queueUpdate() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -60,7 +71,7 @@
       if (initial) {
         anchor = panels.find(({stop}) => location.hash === `#${stop.id}`);
       } else if (inside) {
-        anchor = enabled ? panels[currentIndex] : panels.reduce(
+        anchor = enabled ? panels[Math.max(0, currentIndex)] : panels.reduce(
           (current, panel) => panel.slide.getBoundingClientRect().top <= readingLine ? panel : current,
           panels[0],
         );
@@ -71,16 +82,30 @@
       panels.forEach(({slide, stop}) => {
         if (enabled) stops.append(stop);
         else slide.prepend(stop);
+        slide.classList.remove('is-current', 'is-before', 'is-after');
       });
       if (anchor) alignTo(anchor.stop);
-      lastPosition = -1;
+      currentIndex = -1;
+      // The first poster shown after a layout change appears without a transition.
+      story.classList.add('is-story-instant');
     }
 
     if (enabled) {
       pinnedTop = parseFloat(getComputedStyle(stage).top);
-      scrollStep = panels[1].stop.getBoundingClientRect().top - panels[0].stop.getBoundingClientRect().top;
+      storyTop = pageTop(story);
+      scrollStep = panels[1].stop.offsetTop - panels[0].stop.offsetTop;
     }
     initial = false;
+  }
+
+  function show(index) {
+    if (index === currentIndex) return;
+    currentIndex = index;
+    panels.forEach(({slide}, i) => {
+      slide.classList.toggle('is-current', i === index);
+      slide.classList.toggle('is-before', i < index);
+      slide.classList.toggle('is-after', i > index);
+    });
   }
 
   function update() {
@@ -92,51 +117,35 @@
     if (!enabled || !scrollStep) return;
 
     const lastIndex = panels.length - 1;
-    const scrolled = pinnedTop - story.getBoundingClientRect().top;
-    const position = Math.max(0, Math.min(lastIndex, scrolled / scrollStep));
-    if (position === lastPosition) return;
-
-    // Sequential, never overlapping: a poster is fully gone before the next one starts to appear.
-    currentIndex = Math.round(position);
-    panels.forEach((panel, index) => {
-      const offset = index - position;
-      const shift = Math.max(-1, Math.min(1, offset / FADE_REACH));
-      if (shift === panel.shift) return;
-      panel.shift = shift;
-      const fade = Math.max(0, Math.min(1, (Math.abs(offset) - HOLD) / (FADE_REACH - HOLD)));
-      const {slide} = panel;
-      slide.style.setProperty('--poster-opacity', 1 - fade * fade * (3 - 2 * fade));
-      slide.style.setProperty('--poster-shift', shift);
-      slide.style.setProperty('--poster-scale', 1 - Math.abs(shift) * .035);
-      slide.classList.toggle('is-current', index === currentIndex);
-    });
-    lastPosition = position;
+    const scrolled = pinnedTop - (storyTop - scrollY);
+    position = Math.max(0, Math.min(lastIndex, scrolled / scrollStep));
+    show(Math.round(position));
+    if (story.classList.contains('is-story-instant')) {
+      requestAnimationFrame(() => requestAnimationFrame(() => story.classList.remove('is-story-instant')));
+    }
   }
 
-  // Once scrolling stops between two posters, finish the move to the next one in the scroll direction.
+  // Once scrolling stops between two posters, finish the move in the scroll direction.
   function settle() {
     settleTimer = 0;
-    if (!enabled || !scrollStep || lastPosition <= 0 || lastPosition >= panels.length - 1) {
-      restingIndex = Math.round(Math.max(0, lastPosition));
+    const lastIndex = panels.length - 1;
+    if (!enabled || !scrollStep || position <= 0 || position >= lastIndex) {
+      restingIndex = Math.round(position);
       return;
     }
-    const delta = lastPosition - restingIndex;
+    const delta = position - restingIndex;
     let target = restingIndex;
-    if (Math.abs(delta) >= 1) target = Math.round(lastPosition);
+    if (Math.abs(delta) >= 1) target = Math.round(position);
     else if (Math.abs(delta) > SNAP_THRESHOLD) target = restingIndex + Math.sign(delta);
     restingIndex = target;
-    const distance = (target - lastPosition) * scrollStep;
+    const distance = (target - position) * scrollStep;
     if (Math.abs(distance) > 1) window.scrollBy({top: distance, behavior: 'smooth'});
-  }
-
-  function queueSettle() {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 140);
   }
 
   window.addEventListener('scroll', () => {
     queueUpdate();
-    queueSettle();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, SETTLE_DELAY);
   }, {passive: true});
   window.addEventListener('resize', queueLayout);
   window.addEventListener('pageshow', queueLayout);
@@ -145,8 +154,10 @@
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(queueLayout);
     observer.observe(stops);
+    observer.observe(document.body);
     panels.forEach(({art}) => observer.observe(art));
   }
+  document.fonts?.ready.then(queueLayout);
   stage.addEventListener('focusin', event => {
     if (!enabled) return;
     const panel = panels.find(({slide}) => slide.contains(event.target));

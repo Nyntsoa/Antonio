@@ -20,21 +20,47 @@
   let activeLink;
   let railWidth;
   let frame = 0;
+  let needsLayout = true;
+  let headerHeight = 0;
+  let maxScroll = 0;
+  let heroHeight = 1;
+
+  function pageTop(element) {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+    return top;
+  }
+
+  // Layout is read only when it changes, so scrolling never forces a style or layout pass.
+  function measure() {
+    headerHeight = header.offsetHeight;
+    maxScroll = root.scrollHeight - root.clientHeight;
+    heroHeight = Math.max(1, hero?.offsetHeight || 1);
+    chapters.forEach(chapter => { chapter.top = pageTop(chapter.section); });
+  }
+
+  function queueLayout() {
+    needsLayout = true;
+    queueUpdate();
+  }
 
   function updateJourney() {
     frame = 0;
-    const headerBottom = header.getBoundingClientRect().bottom;
-    const current = chapters.find(({section}) => section.getBoundingClientRect().top <= headerBottom + 40) || firstChapter;
-    const nextWidth = rail.clientWidth;
+    const layoutChanged = needsLayout;
+    if (needsLayout) {
+      needsLayout = false;
+      measure();
+    }
+    const position = Math.max(0, scrollY);
+    const current = chapters.find(({top}) => top - position <= headerHeight + 40) || firstChapter;
+    const nextWidth = layoutChanged ? rail.clientWidth : railWidth;
     const moved = current && (current.link !== activeLink || nextWidth !== railWidth);
     let railDestination;
     if (moved && rail.scrollWidth > nextWidth) {
       const bounds = current.link.getBoundingClientRect();
       railDestination = rail.scrollLeft + bounds.left - rail.getBoundingClientRect().left - (nextWidth - bounds.width) / 2;
     }
-    const maxScroll = root.scrollHeight - root.clientHeight;
-    const position = Math.max(0, scrollY);
-    const heroTravel = atmosphere && desktopMotion.matches ? Math.max(1, hero.offsetHeight) : 0;
+    const heroTravel = atmosphere && desktopMotion.matches ? heroHeight : 0;
 
     if (moved) {
       activeLink = current.link;
@@ -56,11 +82,12 @@
   }
 
   window.addEventListener('scroll', queueUpdate, {passive: true});
-  window.addEventListener('resize', queueUpdate);
-  window.addEventListener('pageshow', queueUpdate);
-  desktopMotion.addEventListener('change', queueUpdate);
-  if ('ResizeObserver' in window) new ResizeObserver(queueUpdate).observe(document.body);
-  queueUpdate();
+  window.addEventListener('resize', queueLayout);
+  window.addEventListener('pageshow', queueLayout);
+  desktopMotion.addEventListener('change', queueLayout);
+  if ('ResizeObserver' in window) new ResizeObserver(queueLayout).observe(document.body);
+  document.fonts?.ready.then(queueLayout);
+  queueLayout();
 
   if (orbits) {
     function resetOrbits() {
