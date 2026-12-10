@@ -27,6 +27,12 @@
   let scrollStep = 0;
   let lastPosition = -1;
   let currentIndex = 0;
+  let restingIndex = 0;
+  let settleTimer = 0;
+  // Distance (in posters) over which a poster fades out; below .5 two posters never show at once.
+  const FADE_REACH = .42;
+  const HOLD = .06;
+  const SNAP_THRESHOLD = .08;
 
   function queueUpdate() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -90,18 +96,16 @@
     const position = Math.max(0, Math.min(lastIndex, scrolled / scrollStep));
     if (position === lastPosition) return;
 
-    const start = Math.floor(position);
-    // Hold each poster at rest, then crossfade over most of the scroll interval.
-    const fraction = Math.max(0, Math.min(1, (position - start - .14) / .72));
-    const blend = fraction * fraction * (3 - 2 * fraction);
-    const progress = start + blend;
-    currentIndex = Math.round(progress);
+    // Sequential, never overlapping: a poster is fully gone before the next one starts to appear.
+    currentIndex = Math.round(position);
     panels.forEach((panel, index) => {
-      const shift = Math.max(-1, Math.min(1, index - progress));
+      const offset = index - position;
+      const shift = Math.max(-1, Math.min(1, offset / FADE_REACH));
       if (shift === panel.shift) return;
       panel.shift = shift;
+      const fade = Math.max(0, Math.min(1, (Math.abs(offset) - HOLD) / (FADE_REACH - HOLD)));
       const {slide} = panel;
-      slide.style.setProperty('--poster-opacity', 1 - Math.abs(shift));
+      slide.style.setProperty('--poster-opacity', 1 - fade * fade * (3 - 2 * fade));
       slide.style.setProperty('--poster-shift', shift);
       slide.style.setProperty('--poster-scale', 1 - Math.abs(shift) * .035);
       slide.classList.toggle('is-current', index === currentIndex);
@@ -109,7 +113,31 @@
     lastPosition = position;
   }
 
-  window.addEventListener('scroll', queueUpdate, {passive: true});
+  // Once scrolling stops between two posters, finish the move to the next one in the scroll direction.
+  function settle() {
+    settleTimer = 0;
+    if (!enabled || !scrollStep || lastPosition <= 0 || lastPosition >= panels.length - 1) {
+      restingIndex = Math.round(Math.max(0, lastPosition));
+      return;
+    }
+    const delta = lastPosition - restingIndex;
+    let target = restingIndex;
+    if (Math.abs(delta) >= 1) target = Math.round(lastPosition);
+    else if (Math.abs(delta) > SNAP_THRESHOLD) target = restingIndex + Math.sign(delta);
+    restingIndex = target;
+    const distance = (target - lastPosition) * scrollStep;
+    if (Math.abs(distance) > 1) window.scrollBy({top: distance, behavior: 'smooth'});
+  }
+
+  function queueSettle() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 140);
+  }
+
+  window.addEventListener('scroll', () => {
+    queueUpdate();
+    queueSettle();
+  }, {passive: true});
   window.addEventListener('resize', queueLayout);
   window.addEventListener('pageshow', queueLayout);
   motion.addEventListener('change', queueLayout);

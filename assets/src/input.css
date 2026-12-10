@@ -363,7 +363,7 @@ html:not(.has-js) .search-trigger{display:none}
 }
 .skill-list .skill-primary{border-color:transparent;background:#e7d9ff;color:#211832;font-weight:600}
 .skill-brand{width:15px;height:15px;fill:currentColor}
-/* Scroll story: posters are stacked in a pinned stage and crossfade (skill-story.js). */
+/* Scroll story: posters are stacked in a pinned stage and shown one at a time, snapping to the next (skill-story.js). */
 .skill-story-stops{position:absolute;inset:0 0 auto;height:var(--story-height);pointer-events:none}
 .skill-story-stop{position:absolute;inset:0 auto auto 0;width:1px;height:1px;scroll-margin-top:12px;pointer-events:none}
 .skill-story-stops>.skill-story-stop{top:calc(var(--story-index) * var(--story-step));scroll-margin-top:0}
