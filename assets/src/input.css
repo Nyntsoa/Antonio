@@ -155,7 +155,7 @@ html:not(.has-js) .search-trigger{display:none}
 /* ─── Page frame ──────────────────────────────────────────────────────────── */
 .portfolio-page{max-width:var(--page-max);margin:auto;padding:0 var(--side)}
 .multipage-page{padding-top:24px;min-height:65vh}
-.page-home{max-width:none;padding:0}
+.page-home{max-width:none;padding:0;overflow-x:clip}
 .page-contact{padding-bottom:var(--section-space)}
 .breadcrumbs{
   display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:var(--content-max);margin-inline:auto;
@@ -342,6 +342,9 @@ html:not(.has-js) .search-trigger{display:none}
   background:linear-gradient(90deg,var(--accent),transparent);
 }
 .journey-stage{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+/* The About backdrop runs past the chapter's column to both edges of the screen
+   (.page-home clips the scrollbar's width, so this never scrolls sideways). */
+.page-about>.journey-stage{left:calc(50% - 50vw);right:calc(50% - 50vw)}
 .journey-atmosphere{position:absolute;top:9%;width:min(73%,760px);aspect-ratio:1;opacity:.83}
 .journey-atmosphere-about{
   right:-16%;border-radius:50%;
