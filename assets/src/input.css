@@ -409,7 +409,12 @@ html:not(.has-js) .search-trigger{display:none}
 .home-selection .section-heading{
   flex-direction:row;justify-content:space-between;align-items:flex-end;gap:18px;
   max-width:var(--content-max);margin:0 auto clamp(36px,6vw,80px);padding-bottom:clamp(18px,2.6vw,30px);
-  border-bottom:1px solid var(--line);text-align:left;
+  text-align:left;position:relative;
+}
+/* The rule under the heading is drawn as the heading settles (scroll scrub). */
+.home-selection .section-heading::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);
+  transform-origin:left;scale:var(--late,1) 1;
 }
 .demo-heading h2{font-size:clamp(29px,4vw,46px);font-weight:550}
 .home-selection .section-heading h2{margin-top:0;font-size:clamp(38px,6.2vw,86px);font-weight:620;line-height:.98;letter-spacing:-.06em}
@@ -424,8 +429,16 @@ html:not(.has-js) .search-trigger{display:none}
 .feature-list{display:grid;gap:clamp(64px,10vw,140px)}
 .feature-project{
   --feature-radius:clamp(18px,2.4vw,30px);
-  position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,5.5vw,84px);
+  --scrub-length:80;
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,5.5vw,84px);
 }
+/* Oversized outline numeral behind the copy; it drifts at its own speed for depth. */
+.feature-number{
+  position:absolute;z-index:-1;top:clamp(-70px,-4vw,-24px);right:0;pointer-events:none;
+  color:transparent;-webkit-text-stroke:1px #ffffff21;font-size:clamp(120px,17vw,250px);font-weight:700;line-height:.8;
+  letter-spacing:-.07em;font-variant-numeric:tabular-nums;user-select:none;
+}
+.feature-project:nth-child(even) .feature-number{right:auto;left:0}
 .feature-project:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .feature-project:nth-child(even) .feature-media{order:2}
 .feature-media{
@@ -452,11 +465,13 @@ html:not(.has-js) .search-trigger{display:none}
 .feature-index{color:var(--accent);font-variant-numeric:tabular-nums}
 .feature-title{font-size:clamp(34px,4.6vw,66px);font-weight:620;line-height:1;letter-spacing:-.055em;overflow-wrap:anywhere}
 /* The title link covers the whole row, so the image and the cue are part of one target. */
-.feature-title a::after{content:'';position:absolute;inset:0;z-index:0;border-radius:var(--feature-radius)}
+.feature-title a::after{content:'';position:absolute;inset:0;z-index:1;border-radius:var(--feature-radius)}
+.feature-title-text{display:inline-block}
 .feature-title a:focus-visible{outline:none}
 /* Moving parts can sit above that link: let clicks fall through them, except on the live-site link. */
 .feature-body>:not(.feature-title),.feature-media-cue{pointer-events:none}
 .feature-live{pointer-events:auto}
+.feature-links{position:relative;z-index:2}
 .feature-project:has(.feature-title a:focus-visible) .feature-media{outline:2px solid var(--accent);outline-offset:5px}
 .feature-summary{max-width:42ch;color:var(--muted);font-size:clamp(15px,1.35vw,17px);line-height:1.7}
 .feature-tools{display:flex;flex-wrap:wrap;gap:7px}
@@ -485,6 +500,7 @@ html:not(.has-js) .search-trigger{display:none}
 @media(max-width:900px){
   .feature-project,.feature-project:nth-child(even){grid-template-columns:minmax(0,1fr)}
   .feature-project:nth-child(even) .feature-media{order:0}
+  .feature-number{display:none}
 }
 @media(max-width:760px){
   .home-selection{padding-top:64px}
@@ -1073,9 +1089,27 @@ html.motion-off{scroll-behavior:auto}
     opacity:var(--fade);
   }
   .scrub-on .project-card .project-info{translate:0 calc((1 - var(--late)) * 18px)}
-  .scrub-on .feature-project{translate:0 calc((1 - var(--scrub)) * 64px);opacity:var(--fade)}
-  /* The lag moves the parts around the title, never an ancestor of its link: that link covers the whole row. */
-  .scrub-on .feature-body>:not(.feature-title){translate:0 calc((1 - var(--late)) * 30px)}
+  /* Selected projects. The heading drifts sideways across the viewport, its rule draws, the count follows.
+     Each row: the frame opens from its centre while the image counter-zooms, the numeral drifts at its own
+     speed, and the copy arrives in sequence. Only the inner title text moves, never an ancestor of the
+     title link, whose overlay makes the whole row clickable. */
+  .scrub-on .home-selection .section-heading h2{translate:calc(var(--scroll-pass) * -3vw) 0}
+  .scrub-on .selection-count{opacity:var(--late)}
+  .scrub-on .feature-media{
+    --open:calc((1 - var(--scrub)) * 16% - var(--scrub) * var(--scrub) * 120px);
+    clip-path:inset(var(--open) calc(var(--open) * .8) round var(--feature-radius));
+  }
+  .scrub-on .feature-number{translate:0 calc(var(--scroll-pass) * -90px);opacity:var(--late)}
+  .scrub-on :is(.feature-body>:not(.feature-title),.feature-title-text){
+    --phase:clamp(0,calc((var(--scrub) - var(--start,.3)) / .44),1);
+    opacity:var(--phase);translate:0 calc((1 - var(--phase)) * 34px);
+  }
+  .scrub-on .feature-title-text{translate:0 calc((1 - var(--phase)) * .45em);rotate:calc((1 - var(--phase)) * 2deg);transform-origin:0 100%}
+  .feature-body>.feature-meta{--start:.28}
+  .feature-title-text{--start:.34}
+  .feature-body>.feature-summary{--start:.42}
+  .feature-body>.feature-tools{--start:.5}
+  .feature-body>.feature-links{--start:.56}
   .scrub-on .case-section-content{translate:0 calc((1 - var(--late)) * 32px);opacity:var(--late)}
 
   /* Images sit behind their frame: a counter-zoom on arrival, then a slow parallax. */

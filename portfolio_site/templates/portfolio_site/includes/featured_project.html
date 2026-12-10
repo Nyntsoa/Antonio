@@ -1,11 +1,12 @@
 <article class="feature-project" data-scrub="enter pass">
+  <span class="feature-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
   <div class="feature-media">
     {% include 'portfolio_site/includes/project_image.html' with image_sizes='(max-width: 900px) calc(100vw - 32px), 660px' %}
     <span class="feature-media-cue" aria-hidden="true">Voir l’étude de cas {% include 'portfolio_site/includes/icon.html' with icon='arrow-up' %}</span>
   </div>
   <div class="feature-body">
     <p class="feature-meta"><span class="feature-index">{{ forloop.counter|stringformat:"02d" }}</span><span>{{ project.category.name }}</span></p>
-    <h3 class="feature-title" id="feature-title-{{ project.slug }}"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></h3>
+    <h3 class="feature-title" id="feature-title-{{ project.slug }}"><a href="{{ project.get_absolute_url }}"><span class="feature-title-text">{{ project.title }}</span></a></h3>
     <p class="feature-summary">{{ project.summary }}</p>
     {% if project.tool_list %}
     <ul class="feature-tools" role="list" aria-label="Technologies">{% for tool in project.tool_list|slice:":4" %}<li>{{ tool }}</li>{% endfor %}</ul>

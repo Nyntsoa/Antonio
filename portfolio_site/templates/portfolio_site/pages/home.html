@@ -12,7 +12,7 @@
 </div>
 {% if featured_projects %}
 <section class="home-selection" aria-labelledby="selection-title">
-  <header class="section-heading" data-scrub="enter">
+  <header class="section-heading" data-scrub="enter pass">
     <h2 id="selection-title"><span class="scrub-line">Projets sélectionnés<span class="selection-count" aria-hidden="true">({{ featured_projects|length|stringformat:"02d" }})</span></span></h2>
     <a class="selection-all" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a>
   </header>
