@@ -164,7 +164,8 @@ html:not(.has-js) .search-trigger{display:none}
 .page-intro{max-width:var(--content-max);margin-inline:auto;padding:20px 4px 34px;text-align:left}
 .page-intro h1{max-width:1050px;margin-top:20px;font-size:clamp(38px,4.6vw,68px);font-weight:300;line-height:1.06}
 .page-lead{max-width:630px;margin:20px 0 0;color:var(--muted);font-size:17px;line-height:1.75}
-@media(min-width:1700px){.portfolio-page{max-width:1680px}}
+/* The home page runs edge to edge (its hero background follows the viewport); other pages widen on large screens. */
+@media(min-width:1700px){.portfolio-page:not(.page-home){max-width:1680px}}
 @media(max-width:760px){
   .multipage-page{padding-top:17px}
   .page-home{padding-top:0}
