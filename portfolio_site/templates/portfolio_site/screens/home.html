@@ -4,7 +4,7 @@
   <div class="hero-wall" aria-hidden="true">
     {% for column in hero_wall %}
     <div class="wall-col">
-      {% for tile in column %}<a class="wall-tile wall-{{ tile.kind }}" href="{{ tile.project.get_absolute_url }}" tabindex="-1" data-wall-tile data-title="{{ tile.project.title }}" data-category="{{ tile.project.category.name }}"><img src="{{ tile.src }}" alt="" width="{% if tile.kind == 'mobile' %}390{% else %}640{% endif %}" height="{% if tile.kind == 'mobile' %}844{% else %}444{% endif %}" decoding="async" fetchpriority="low"></a>{% endfor %}
+      {% for tile in column %}<a class="wall-tile wall-{{ tile.kind }}" href="{{ tile.project.get_absolute_url }}" tabindex="-1" data-wall-tile data-title="{{ tile.project.title }}" data-category="{{ tile.project.category.name }}"><img src="{{ tile.src }}"{% if tile.srcset %} srcset="{{ tile.srcset }}" sizes="(max-width: 760px) 40vw, 24vw"{% endif %} alt="" width="{% if tile.kind == 'mobile' %}390{% else %}640{% endif %}" height="{% if tile.kind == 'mobile' %}844{% else %}444{% endif %}" decoding="async" fetchpriority="low"></a>{% endfor %}
     </div>
     {% endfor %}
   </div>

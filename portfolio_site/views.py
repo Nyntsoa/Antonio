@@ -70,8 +70,13 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     elif screen == "contact":
         context["form"] = form if form is not None else ContactForm()
     response = render(request, "portfolio_site/desktop.html", context, status=status)
-    # Contact responses carry a session token. Keep HTML private consistently.
-    response["Cache-Control"] = "private, no-cache"
+    if screen == "contact" or status != 200:
+        # The contact form carries a CSRF token and session messages: never shared.
+        response["Cache-Control"] = "private, no-cache"
+    else:
+        # The other pages are the same for every visitor: the CDN serves them, so most visits
+        # skip the Python function and the database (same policy as public_page_cache).
+        response["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
     return response
 
 

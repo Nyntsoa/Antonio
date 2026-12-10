@@ -50,7 +50,7 @@
     <div class="case-section-heading"><h2><span class="scrub-line">Captures</span></h2></div>
     <div class="case-screens">
       {% for capture in case_captures %}
-      <figure class="capture-{{ capture.kind }}" data-scrub="enter pass"><a href="{% static capture.path %}" data-lightbox data-caption="{{ capture.caption }}"><img src="{% static capture.path %}" alt="{{ capture.caption }}" width="{{ capture.width }}" height="{{ capture.height }}" loading="lazy" decoding="async"></a><figcaption>{{ capture.caption }}</figcaption></figure>
+      <figure class="capture-{{ capture.kind }}" data-scrub="enter pass"><a href="{% static capture.path %}" data-lightbox data-caption="{{ capture.caption }}"><img src="{% static capture.path %}"{% if capture.small %} srcset="{% static capture.small %} 720w, {% static capture.path %} 1440w" sizes="(max-width: 760px) 92vw, 720px"{% endif %} alt="{{ capture.caption }}" width="{{ capture.width }}" height="{{ capture.height }}" loading="lazy" decoding="async"></a><figcaption>{{ capture.caption }}</figcaption></figure>
       {% endfor %}
       {% for image in images %}
       <figure data-scrub="enter pass"><a href="{{ image.image.url }}" data-lightbox data-caption="{{ image.caption|default:image.alt_text }}"><img src="{{ image.image.url }}"{% if image.image_srcset %} srcset="{{ image.image_srcset }}" sizes="(max-width: 760px) 94vw, 60vw"{% endif %} alt="{{ image.alt_text }}" loading="lazy" width="960" height="640"></a>{% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}</figure>

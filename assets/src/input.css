@@ -4,7 +4,7 @@
    Breakpoints: 1200 · 1000 · 900 · 760 (mobile layout) · 720 (two-row header) · 360. */
 @font-face{
   font-family:Onest;font-weight:100 900;font-style:normal;font-display:swap;
-  src:url('/static/portfolio_site/fonts/Onest-Variable.woff2') format('woff2'),
+  src:url('/static/portfolio_site/fonts/Onest-Variable-latin.woff2') format('woff2'),
     url('/static/portfolio_site/fonts/Onest-Variable.ttf') format('truetype');
 }
 :root{
@@ -342,9 +342,9 @@ html:not(.has-js) .search-trigger{display:none}
   background:linear-gradient(90deg,var(--accent),transparent);
 }
 .journey-stage{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-/* The About backdrop runs past the chapter's column to both edges of the screen
+/* The About and Skills backdrops run past the chapter's column to both edges of the screen
    (.page-home clips the scrollbar's width, so this never scrolls sideways). */
-.page-about>.journey-stage{left:calc(50% - 50vw);right:calc(50% - 50vw)}
+:is(.page-about,.page-skills)>.journey-stage{left:calc(50% - 50vw);right:calc(50% - 50vw)}
 .journey-atmosphere{position:absolute;top:9%;width:min(73%,760px);aspect-ratio:1;opacity:.83}
 .journey-atmosphere-about{
   right:-16%;border-radius:50%;
@@ -1036,7 +1036,14 @@ html:not(.has-js) .search-trigger{display:none}
   .footer-introduction{grid-column:1/-1}
   .footer-introduction>p{font-size:16px}
   .footer-column{gap:12px;font-size:13px}
-  .footer-bottom{gap:13px 20px;padding:20px 18px 24px;font-size:10px}
+  .footer-bottom{gap:4px 20px;padding:14px 18px 18px;font-size:12px}
+}
+/* On touch screens every footer link is a comfortable target (40 px tall); the gaps shrink to
+   keep the same rhythm. */
+@media(max-width:760px),(pointer:coarse){
+  .footer-column,.footer-compact .footer-column{gap:0}
+  .footer-column h2{margin-bottom:4px}
+  .footer-column a,.footer-bottom a{display:inline-flex;align-items:center;min-height:40px}
 }
 
 .utility-window{width:calc(100% - 2 * var(--side));max-width:780px;margin:40px auto 64px;padding:clamp(20px,4vw,32px)}

@@ -89,7 +89,10 @@ def skill_groups(skills):
 def project_wall(projects, columns=5, rows=5):
     """Columns of project captures for the home hero's wall, desktop and mobile views mixed so
     that neighbouring tiles differ. Captures repeat when there are fewer than the wall holds."""
-    desktops = [{'src': p.small_preview_url, 'kind': 'desktop', 'project': p} for p in projects if p.small_preview_url]
+    desktops = [
+        {'src': p.small_preview_url, 'srcset': p.static_preview_srcset or p.cover_srcset, 'kind': 'desktop', 'project': p}
+        for p in projects if p.small_preview_url
+    ]
     mobiles = [{'src': p.mobile_preview_url, 'kind': 'mobile', 'project': p} for p in projects if p.mobile_preview_url]
     if not desktops and not mobiles:
         return []

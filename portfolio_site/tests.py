@@ -77,16 +77,22 @@ class PortfolioPagesTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(ContactMessage.objects.count(), 0)
 
-    def test_screen_deep_links_are_session_private(self):
+    def test_only_the_contact_screen_is_private(self):
         for name in ("home", "project_list", "contact"):
             with self.subTest(screen=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, f'data-active-screen="{name}"')
-                self.assertIn("private", response.headers["Cache-Control"])
                 if name == 'contact':
+                    self.assertIn("private", response.headers["Cache-Control"])
                     self.assertContains(response, 'name="csrfmiddlewaretoken"')
                 else:
+                    # Shared at the edge, so it must hold nothing tied to one visitor.
+                    self.assertIn("public", response.headers["Cache-Control"])
+                    self.assertIn("s-maxage", response.headers["Cache-Control"])
                     self.assertNotContains(response, 'data-contact-form')
+                    self.assertNotContains(response, 'csrfmiddlewaretoken')
+                    self.assertFalse(response.cookies)
+                    self.assertNotIn("Cookie", response.headers.get("Vary", ""))
 
     def test_home_combines_the_three_sections_without_joining_the_catalogue(self):
         home = self.client.get(reverse('home'))
