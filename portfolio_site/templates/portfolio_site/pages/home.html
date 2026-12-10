@@ -12,8 +12,11 @@
 </div>
 {% if featured_projects %}
 <section class="home-selection" aria-labelledby="selection-title">
-  <header class="section-heading" data-scrub="enter"><h2 id="selection-title"><span class="scrub-line">Projets sélectionnés</span></h2><a class="text-link" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a></header>
-  <div class="project-catalogue">{% for project in featured_projects %}{% include 'portfolio_site/includes/project_card.html' %}{% endfor %}</div>
+  <header class="section-heading" data-scrub="enter">
+    <h2 id="selection-title"><span class="scrub-line">Projets sélectionnés<span class="selection-count" aria-hidden="true">({{ featured_projects|length|stringformat:"02d" }})</span></span></h2>
+    <a class="selection-all" href="{% url 'project_list' %}">Tous les projets {% include 'portfolio_site/includes/icon.html' with icon='arrow-right' %}</a>
+  </header>
+  <div class="feature-list">{% for project in featured_projects %}{% include 'portfolio_site/includes/featured_project.html' %}{% endfor %}</div>
 </section>
 {% endif %}
 {% include 'portfolio_site/includes/website-demo.html' %}
