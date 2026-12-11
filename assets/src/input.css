@@ -355,30 +355,50 @@ h3{font-weight:500;letter-spacing:-.035em;line-height:1.25}
 .page-about .section{max-width:900px;margin-inline:auto}
 .page-about .section-heading{justify-content:flex-start;text-align:left}
 .about-section .journey-heading{display:block}
-.about-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;gap:clamp(14px,2.5vw,34px)}
-.portrait-panel{
-  position:relative;overflow:hidden;justify-self:center;width:100%;max-width:300px;aspect-ratio:4/5;
-  border-radius:var(--radius);
+/* Cover: the photo fills the section from edge to edge of the screen; it starts just left of the
+   column's centre so the subject stands on the right, and a dark corner at the bottom left carries
+   the introduction. The copy stays in the chapter's column, aligned with the cards below. */
+.about-cover{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:clamp(560px,86svh,880px);padding-block:clamp(56px,9vw,120px) clamp(28px,4vw,56px);
 }
-.portrait-frame{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:var(--panel)}
-.portrait-frame>img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center 44%;transition:scale var(--dur-slow) var(--ease)}
-.portrait-panel figcaption{
-  position:absolute;bottom:0;left:0;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;
-  padding:40px 16px 15px;background:linear-gradient(transparent,#000c);font-size:13px;
+#portrait{scroll-margin-top:90px}
+.about-cover-photo{
+  --photo-left:max(26vw,50vw - 120px);
+  position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;margin:0;overflow:hidden;
 }
-.portrait-panel figcaption span:last-child{color:#ccc}
-#portrait{scroll-margin-top:135px}
-.about-story{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(20px,3vw,32px)}
-.about-story p{max-width:530px;color:var(--muted);font-size:16px;line-height:1.8}
-.about-story p+p{margin-top:16px}
+.about-cover-photo img{
+  position:absolute;top:0;right:0;width:calc(100% - var(--photo-left));height:100%;
+  object-fit:cover;object-position:50% 26%;background:var(--panel);
+}
+/* The dark corner: the photo melts into the page on its left edge, at the top and the bottom, and a
+   deep shadow pools in the bottom-left corner where the copy sits. */
+.about-cover-photo::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(70% 85% at 0% 100%,var(--bg) 0 34%,#151418d9 52%,#15141800 80%),
+    linear-gradient(90deg,var(--bg) 0 var(--photo-left),#151418e6 calc(var(--photo-left) + 120px),#151418a6 calc(var(--photo-left) + 280px),#15141840 calc(var(--photo-left) + 460px),#15141800 calc(var(--photo-left) + 640px)),
+    linear-gradient(180deg,var(--bg) 0,#15141800 18%,#15141800 64%,#151418cc 88%,var(--bg) 100%);
+}
+.about-cover-photo figcaption{
+  position:absolute;z-index:1;top:clamp(56px,9vw,120px);right:max(var(--chapter-gutter),calc(50vw - var(--content-max) / 2 + var(--chapter-gutter)));
+  display:flex;gap:10px;padding:7px 13px;border:1px solid #ffffff1f;border-radius:999px;
+  background:#151418b3;color:var(--ink);font-size:12px;letter-spacing:.01em;
+}
+.about-cover-photo figcaption span+span{color:var(--muted)}
+.about-cover-photo figcaption span+span::before{content:'·';margin-right:10px;color:var(--accent)}
+.about-cover-copy{display:flex;flex-direction:column;gap:22px;max-width:min(520px,100%)}
+.about-cover-copy .journey-heading{margin-bottom:6px}
+.about-cover-copy .about-intro p{max-width:46ch;color:#d9d2e0;font-size:16px;line-height:1.8}
+.about-cover-copy .about-intro p+p{margin-top:14px}
 .about-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .about-bottom .button{padding:10px 16px;font-size:13px}
 /* The signature opens the story: one line that sums him up, its second half in the accent. */
-.about-story .about-signature{
+.about-cover-copy .about-signature{
   max-width:19ch;color:var(--ink);
   font-size:clamp(24px,2.6vw,34px);font-weight:560;line-height:1.15;letter-spacing:-.04em;text-wrap:balance;
 }
-.about-story .about-signature em{font-style:normal;color:var(--accent)}
+.about-cover-copy .about-signature em{font-style:normal;color:var(--accent)}
 .about-meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:13px}
 .about-available{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
 .about-available::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #d6c7ff99}
@@ -410,9 +430,15 @@ h3{font-weight:500;letter-spacing:-.035em;line-height:1.25}
 .experience-role{margin:8px 0 4px;color:var(--silver);font-size:15px}
 @media(max-width:1100px){.about-bottom{flex-wrap:wrap}}
 @media(max-width:760px){
-  .about-grid{grid-template-columns:minmax(0,520px);justify-content:center}
-  .portrait-panel{max-width:280px}
-  .about-story{width:100%;max-width:520px;justify-self:center}
+  /* On a phone the photo holds the top of the section and darkens into the copy below it. */
+  .about-cover{min-height:0;padding-block:calc(min(100vw,560px) * .86) 8px}
+  .about-cover-photo{bottom:auto;height:calc(min(100vw,560px) * .86 + 190px)}
+  .about-cover-photo img{width:100%;object-position:50% 18%}
+  .about-cover-photo::after{
+    background:linear-gradient(180deg,var(--bg) 0,#15141800 14%,#15141800 46%,#151418b3 70%,var(--bg) 92%);
+  }
+  .about-cover-photo figcaption{top:14px;right:var(--side)}
+  .about-cover-copy{max-width:none}
   .experience-grid{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:14px;max-width:520px}
   .about-proofs{grid-template-columns:minmax(0,1fr);max-width:520px;margin-inline:auto;gap:14px}
   .proof-number{font-size:clamp(38px,11vw,48px)}
@@ -1081,7 +1107,6 @@ h3{font-weight:500;letter-spacing:-.035em;line-height:1.25}
   html:not(.motion-off) .journey-chapter .skill-poster-art:hover .capability-icon{transform:translateY(-3px) rotate(-6deg)}
   html:not(.motion-off) .project-card-link:hover .project-preview>img{transform:scale(1.025)}
   html:not(.motion-off) .feature-project:hover .feature-media>img{transform:scale(1.035)}
-  html:not(.motion-off) .portrait-panel:hover img{scale:1.035}
   html:not(.motion-off) .case-screens a:hover img{transform:scale(1.02)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -1237,36 +1262,37 @@ html.motion-off{scroll-behavior:auto}
 /* ─── About and Parcours: one calm unveil ──────────────────────────────────────
    site.js arms the blocks below the fold (.is-armed) and unveils together whatever comes into view
    together (.is-unveiled), on one clock. Neighbours share one start, one duration, one distance and
-   one ease, so the portrait and its text rise as one, as do the two cards. The heading rises from its
-   baseline first, then its rule draws; the copy follows in turn and everything settles within 1.8s.
+   one ease, so cards side by side rise as one. In the About cover the heading rises from its baseline,
+   its rule draws, the copy follows in turn while the photo settles back from a slight zoom.
    Only transform and opacity move, so the browser runs it all off the main thread. */
 /* Held states are for the screen only: a printout always shows the page at rest. */
 @media screen and (prefers-reduced-motion:no-preference){
-  html:not(.motion-off) .is-armed:is(.portrait-panel,.about-story,.experience-card,.about-proof,.about-motto,.journey-lead){opacity:0}
+  html:not(.motion-off) .is-armed:is(.experience-card,.about-proof,.about-motto,.journey-lead){opacity:0}
+  html:not(.motion-off) .is-armed.about-cover-copy>:not(.journey-heading){opacity:0}
   html:not(.motion-off) .is-armed .scrub-line{translate:0 calc(100% + .4em)}
-  html:not(.motion-off) .is-armed.journey-heading::after{scale:0 1}
+  html:not(.motion-off) :is(.is-armed.journey-heading,.is-armed .journey-heading)::after{scale:0 1}
+  /* The photo waits slightly close, then settles back as the copy arrives. */
+  html:not(.motion-off) .about-cover:has(>.is-armed) .about-cover-photo img{scale:1.08}
 }
 @media(prefers-reduced-motion:no-preference){
   .is-unveiled .scrub-line{animation:unveil-rise 1.4s var(--ease) backwards}
-  .is-unveiled.journey-heading::after{transform-origin:left;animation:unveil-rule 1.4s var(--ease) .2s backwards}
-  .is-unveiled:is(.portrait-panel,.about-story,.experience-card,.about-proof,.about-motto){animation:unveil-up 1.5s var(--ease) .1s backwards}
+  :is(.is-unveiled.journey-heading,.is-unveiled .journey-heading)::after{transform-origin:left;animation:unveil-rule 1.4s var(--ease) .2s backwards}
+  .is-unveiled:is(.experience-card,.about-proof,.about-motto){animation:unveil-up 1.5s var(--ease) .1s backwards}
+  .about-cover:has(>.is-unveiled) .about-cover-photo img{animation:unveil-settle 2.6s var(--ease) backwards}
+  .about-cover-copy.is-unveiled>:not(.journey-heading){animation:unveil-fade 1.2s var(--ease) var(--unveil-step,.35s) backwards}
+  .about-cover-copy.is-unveiled>.about-intro{--unveil-step:.5s}
+  .about-cover-copy.is-unveiled>.about-bottom{--unveil-step:.65s}
   .is-unveiled.journey-lead{animation:unveil-fade 1.2s var(--ease) .1s backwards}
   /* Inside each proof card the figure lands first, then its title and the fact behind it. */
   .about-proof.is-unveiled>*{animation:unveil-fade 1.1s var(--ease) var(--unveil-step,.35s) backwards}
   .about-proof.is-unveiled>h3{--unveil-step:.45s}
   .about-proof.is-unveiled>p+p,.about-proof.is-unveiled>h3+p{--unveil-step:.55s}
   .about-proof.is-unveiled>.proof-note{--unveil-step:.65s}
-  .portrait-panel.is-unveiled img{animation:unveil-zoom 1.5s var(--ease) .1s backwards}
-  .portrait-panel.is-unveiled figcaption{animation:unveil-fade 1s var(--ease) .7s backwards}
-  .about-story.is-unveiled :is(.about-signature,.about-intro>p,.about-bottom){animation:unveil-fade 1.1s var(--ease) var(--unveil-step,.4s) backwards}
-  .about-story.is-unveiled .about-signature{--unveil-step:.25s}
-  .about-story.is-unveiled .about-intro>p+p{--unveil-step:.5s}
-  .about-story.is-unveiled .about-bottom{--unveil-step:.6s}
 }
 @keyframes unveil-rise{from{translate:0 calc(100% + .4em);rotate:2.5deg}}
 @keyframes unveil-rule{from{scale:0 1}}
 @keyframes unveil-up{from{opacity:0;translate:0 40px}}
-@keyframes unveil-zoom{from{scale:1.14}}
+@keyframes unveil-settle{from{scale:1.08}}
 @keyframes unveil-fade{from{opacity:0;translate:0 14px}}
 
 /* Where the browser supports scroll-driven animations, the backdrops' drift animates transform

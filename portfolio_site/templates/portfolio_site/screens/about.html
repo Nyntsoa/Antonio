@@ -1,11 +1,12 @@
 <section class="section about-section" id="about" tabindex="-1" aria-labelledby="about-title">
-  <header class="section-heading journey-heading" data-unveil><h2 id="about-title"><span class="scrub-line">À propos</span></h2></header>
-  <div class="about-grid">
-    <figure class="portrait-panel" id="portrait" data-unveil>
-      <div class="portrait-frame">{% include 'portfolio_site/includes/portrait.html' %}</div>
-      <figcaption><span>AMBININTSOA Antonio</span><span>Madagascar</span></figcaption>
+  {# The photo fills the section behind; its dark corner carries the introduction. #}
+  <div class="about-cover" id="portrait">
+    <figure class="about-cover-photo">
+      {% include 'portfolio_site/includes/portrait.html' with sizes='(max-width: 760px) 100vw, 80vw' %}
+      <figcaption><span>{{ site_profile.name }}</span>{% if site_profile.location %}<span>{{ site_profile.location }}</span>{% endif %}</figcaption>
     </figure>
-    <div class="about-story feature-panel" data-unveil>
+    <div class="about-cover-copy" data-unveil>
+      <header class="section-heading journey-heading"><h2 id="about-title"><span class="scrub-line">À propos</span></h2></header>
       <p class="about-signature">{% if site_profile.signature %}{{ site_profile.signature }}{% else %}Encore étudiant, <em>déjà en production.</em>{% endif %}</p>
       <div class="about-intro">
         <p>Je transforme les idées en expériences digitales. Passionné par le développement web, je conçois des solutions modernes, performantes et intuitives, en alliant créativité, logique et technologie.</p>
