@@ -16,6 +16,8 @@
     if (!root.classList.contains('motion-off')) return;
     hero?.classList.remove('is-entering');
     document.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
+    // Finished or interrupted unveils return to their plain state, so nothing replays when motion returns.
+    document.querySelectorAll('.is-unveiled').forEach(element => element.classList.remove('is-unveiled'));
   }
   syncMotion();
   motionQuery.addEventListener('change', syncMotion);
@@ -122,6 +124,60 @@
       if (!anchor) return;
       anchor.closest('.is-revealing')?.classList.remove('is-revealing');
       anchor.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
+    });
+  }
+
+  // Unveil: blocks that come into view together start together, on one clock, and a block takes
+  // the blocks beside it along, so neighbours (the portrait and its text, two cards side by side)
+  // always move as one while stacked blocks on a phone each wait their turn. Blocks still below the
+  // trigger line are held hidden (.is-armed, scoped to motion in the CSS); what is already on
+  // screen at load, or holds the page's anchor, is left at rest.
+  const unveilItems = [...document.querySelectorAll('[data-unveil]')];
+  if (unveilItems.length && 'IntersectionObserver' in window && !root.classList.contains('motion-off')) {
+    // Layout-viewport height, the same frame as the observer and getBoundingClientRect (innerHeight
+    // follows pinch-zoom on phones).
+    const triggerLine = () => root.clientHeight * .84;
+    const anchor = document.querySelector(':target');
+    const overlaps = (a, b) => a.top < b.bottom && a.bottom > b.top;
+    const pending = new Set(unveilItems.filter(element => element.getBoundingClientRect().top > triggerLine()
+      && !(anchor && (element.contains(anchor) || anchor.contains(element)))));
+    // A row straddling the line at load stays whole: if one block of it is already shown, so is the other.
+    [...pending].forEach(element => {
+      const box = element.getBoundingClientRect();
+      if (unveilItems.some(other => !pending.has(other) && other.parentElement === element.parentElement
+          && overlaps(other.getBoundingClientRect(), box))) pending.delete(element);
+    });
+    const release = element => {
+      if (!pending.delete(element)) return;
+      unveilObserver.unobserve(element);
+      element.classList.remove('is-armed');
+      if (!root.classList.contains('motion-off')) element.classList.add('is-unveiled');
+    };
+    // A block takes its row along: siblings beside it (overlapping it vertically) start with it.
+    const unveil = element => {
+      if (!pending.has(element)) return;
+      const box = element.getBoundingClientRect();
+      const row = [...pending].filter(other => other.parentElement === element.parentElement
+        && overlaps(other.getBoundingClientRect(), box));
+      [element, ...row].forEach(release);
+    };
+    const unveilObserver = new IntersectionObserver(entries => {
+      const hits = entries.filter(entry => entry.isIntersecting);
+      if (!hits.length) return;
+      const line = hits[0].rootBounds?.bottom ?? triggerLine();
+      hits.forEach(entry => unveil(entry.target));
+      [...pending].filter(element => element.getBoundingClientRect().top < line).forEach(unveil);
+    }, {rootMargin: '0px 0px -16% 0px'});
+    pending.forEach(element => {
+      element.classList.add('is-armed');
+      unveilObserver.observe(element);
+    });
+    // Keyboard focus never waits on a fade: the focused block shows at once, its row unveils as usual.
+    document.addEventListener('focusin', event => {
+      const armed = event.target.closest('.is-armed');
+      if (!armed) return;
+      unveil(armed);
+      armed.classList.remove('is-unveiled');
     });
   }
 

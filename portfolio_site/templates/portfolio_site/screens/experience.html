@@ -1,9 +1,9 @@
 <section class="section experience-section" id="experience" aria-labelledby="experience-title">
-  <header class="section-heading" data-reveal><h2 id="experience-title"><span class="scrub-line">Parcours</span></h2></header>
+  <header class="section-heading" data-unveil><h2 id="experience-title"><span class="scrub-line">Parcours</span></h2></header>
   {% if site_profile.journey %}<p>{{ site_profile.journey|linebreaksbr }}</p>{% endif %}
   <div class="experience-grid">
     {% for item in experiences %}
-    <article class="experience-card feature-panel" data-reveal>
+    <article class="experience-card feature-panel" data-unveil>
       <p class="eyebrow">{{ item.kind }}</p>
       <h3>{{ item.title }}</h3>
       <p class="experience-role">{{ item.role }}</p>
