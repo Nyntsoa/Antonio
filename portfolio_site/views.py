@@ -34,7 +34,6 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
     }
     if project:
         projects = list(Project.objects.public().for_navigation())
-        request.portfolio_projects = projects
         index = next((i for i, item in enumerate(projects) if item.pk == project.pk), None)
         context.update(case_content(project))
         context.update({
@@ -47,7 +46,6 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
             context["next_project"] = projects[(index + 1) % len(projects)]
     elif screen == "project_list":
         all_projects = list(Project.objects.public().select_related("category"))
-        request.portfolio_projects = all_projects
         selected = request.GET.get("category", "")
         context.update({
             "selected_category": selected,

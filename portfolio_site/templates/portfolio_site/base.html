@@ -26,7 +26,6 @@
   <header class="site-header app-header">
     <a class="brand" href="{% url 'home' %}" aria-label="Antonio — Accueil">antonio<span>.</span></a>
     <nav class="space-rail" aria-label="Navigation principale"><div class="space-rail-track">{% for item in navigation %}<a href="{{ item.url }}" {% if item.anchor %}data-home-anchor="{{ item.anchor }}"{% endif %} {% if active_screen == item.key %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</div></nav>
-    <div class="header-actions"><button class="search-trigger" type="button" data-open-search aria-label="Rechercher dans le portfolio">{% include 'portfolio_site/includes/icon.html' with icon='search' %}<kbd>/</kbd></button></div>
     {% if active_screen == 'home' %}<div class="journey-progress" data-journey-progress aria-hidden="true"></div>{% endif %}
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
@@ -57,7 +56,6 @@
     </div>
     <div class="footer-bottom"><span>© {% now 'Y' %} AMBININTSOA Antonio</span><a href="{% url 'legal' %}">Mentions légales</a><a href="#main">Retour en haut ↑</a></div>
   </footer>
-  <dialog class="search-dialog" id="portfolio-search" aria-labelledby="search-title"><div class="search-dialog-heading"><h2 id="search-title">Rechercher</h2><button type="button" class="icon-button" data-close-search aria-label="Fermer la recherche">{% include 'portfolio_site/includes/icon.html' with icon='close' %}</button></div><label for="portfolio-query" class="sr-only">Rechercher un projet ou une page</label><input id="portfolio-query" type="search" placeholder="Un projet ou une page" autocomplete="off"><p class="search-status" role="status" data-search-status></p><div class="search-results">{% for item in navigation %}<a href="{{ item.url }}" data-search-result>{{ item.label }}</a>{% endfor %}{% for project in search_projects %}<a href="{{ project.get_absolute_url }}" data-search-result>{{ project.title }}<span>{{ project.category.name }}</span></a>{% endfor %}</div></dialog>
   <div class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

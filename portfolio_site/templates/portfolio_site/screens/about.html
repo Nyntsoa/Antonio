@@ -1,11 +1,11 @@
 <section class="section about-section" id="about" tabindex="-1" aria-labelledby="about-title">
-  <header class="section-heading journey-heading" data-scrub="enter"><h2 id="about-title"><span class="scrub-line">À propos</span></h2></header>
+  <header class="section-heading journey-heading" data-reveal><h2 id="about-title"><span class="scrub-line">À propos</span></h2></header>
   <div class="about-grid">
-    <figure class="portrait-panel" id="portrait" data-scrub="enter pass">
-      {% include 'portfolio_site/includes/portrait.html' %}
+    <figure class="portrait-panel" id="portrait" data-scrub="pass" data-reveal>
+      <div class="portrait-frame">{% include 'portfolio_site/includes/portrait.html' %}</div>
       <figcaption><span>AMBININTSOA Antonio</span><span>Madagascar</span></figcaption>
     </figure>
-    <div class="about-story feature-panel" data-scrub="enter">
+    <div class="about-story feature-panel" data-reveal>
       <div class="about-intro">
         <p>Je transforme les idées en expériences digitales. Passionné par le développement web, je conçois des solutions modernes, performantes et intuitives, en alliant créativité, logique et technologie.</p>
         {% if site_profile.intro %}<p>{{ site_profile.intro|linebreaksbr }}</p>{% endif %}

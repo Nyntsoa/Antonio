@@ -31,7 +31,6 @@
     rail.scrollLeft += active.left - rail.getBoundingClientRect().left - (rail.clientWidth - active.width) / 2;
   }
 
-  const searchDialog = document.getElementById('portfolio-search');
   function showModal(modal) {
     if (!modal || modal.open) return;
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
@@ -56,37 +55,6 @@
       const box = modal.getBoundingClientRect();
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) modal.close();
     });
-  });
-
-  const searchInput = document.getElementById('portfolio-query');
-  const searchResults = [...document.querySelectorAll('[data-search-result]')];
-  searchResults.forEach(link => link.addEventListener('click', event => {
-    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) searchDialog.close();
-  }));
-  const normalized = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
-  function filterSearch() {
-    const query = normalized(searchInput?.value || '').trim();
-    searchResults.forEach(result => { result.hidden = !normalized(result.textContent).includes(query); });
-    const count = searchResults.filter(result => !result.hidden).length;
-    const status = document.querySelector('[data-search-status]');
-    if (status) status.textContent = count ? `${count} résultat${count > 1 ? 's' : ''}` : 'Aucun résultat. Essayez un autre mot.';
-  }
-  function openSearch() { showModal(searchDialog); searchInput.value = ''; filterSearch(); searchInput.focus(); }
-  document.querySelectorAll('[data-open-search]').forEach(button => button.addEventListener('click', openSearch));
-  document.querySelector('[data-close-search]')?.addEventListener('click', () => searchDialog.close());
-  searchInput?.addEventListener('input', filterSearch);
-  searchDialog?.addEventListener('keydown', event => {
-    if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
-    const visible = searchResults.filter(result => !result.hidden);
-    if (!visible.length) return;
-    event.preventDefault();
-    const index = visible.indexOf(document.activeElement);
-    const next = index < 0 ? 0 : (index + (event.key === 'ArrowDown' ? 1 : -1) + visible.length) % visible.length;
-    visible[next].focus();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,textarea,select,[contenteditable=true]')) return;
-    event.preventDefault(); openSearch();
   });
 
   // Same-page chapter links retain their native hashes and keyboard behavior.

@@ -145,13 +145,13 @@ class PortfolioPagesTests(TestCase):
         self.assertNotContains(sitemap, '/a-propos/')
         self.assertNotContains(sitemap, '/competences/')
 
-    def test_page_metadata_and_search_follow_routes(self):
+    def test_page_metadata_follow_routes(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, '<link rel="canonical" href="http://testserver/">')
         self.assertContains(response, 'href="/#skills" data-home-anchor="skills"')
-        self.assertContains(response, 'href="/#skills" data-search-result')
         self.assertNotContains(response, 'href="/interfaces/focus/"')
-        self.assertContains(response, f'href="{self.published.get_absolute_url()}" data-search-result')
+        self.assertNotContains(response, 'portfolio-search')
+        self.assertNotContains(response, 'data-open-search')
         self.assertNotContains(response, self.draft.get_absolute_url())
 
     def test_old_fragment_query_still_opens_full_page_and_excludes_drafts(self):
