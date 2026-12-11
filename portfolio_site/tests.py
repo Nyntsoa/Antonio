@@ -168,6 +168,10 @@ class PortfolioPagesTests(TestCase):
         self.assertEqual(skill_count, html.split('class="skill-list"', 1)[1].split("</section>", 1)[0].count("<li"))
         self.assertEqual(response.context["domain_count"], len(response.context["skill_groups"]))
         self.assertIn(f'<span class="proof-number">{skill_count}</span> <span class="proof-unit">compétences actives</span>', html)
+        # The domains are named from the same groups that are counted.
+        labels = [group["label"].lower() for group in response.context["skill_groups"]]
+        named = ", ".join(labels[:-1]) + " et " + labels[-1] if len(labels) > 1 else labels[0]
+        self.assertIn(f"&nbsp;: {named}.", html)
         self.assertIn("Encore étudiant, <em>déjà en production.</em>", html)
         self.assertIn(f"{len(live)} sites publiés" if len(live) > 1 else "1 site publié", html)
 
@@ -186,7 +190,7 @@ class PortfolioPagesTests(TestCase):
         self.assertContains(response, "Je construis le web d’ici.")
         self.assertNotContains(response, "déjà en production")
         self.assertContains(response, '<li class="about-available">Disponible pour de nouveaux projets</li>', html=True)
-        self.assertContains(response, "Langues : malgache, français")
+        self.assertContains(response, "Langues&nbsp;: malgache, français")
         self.assertContains(response, "Développe depuis 2022")
         self.assertContains(response, "«&nbsp;Le détail fait la confiance&nbsp;»")
 

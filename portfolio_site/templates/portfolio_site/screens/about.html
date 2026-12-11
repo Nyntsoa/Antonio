@@ -16,7 +16,7 @@
         {% if site_profile.availability or site_profile.languages or site_profile.coding_since %}
         <ul class="about-meta">
           {% if site_profile.availability %}<li class="about-available">{{ site_profile.availability }}</li>{% endif %}
-          {% if site_profile.languages %}<li>Langues : {{ site_profile.languages }}</li>{% endif %}
+          {% if site_profile.languages %}<li>Langues&nbsp;: {{ site_profile.languages }}</li>{% endif %}
           {% if site_profile.coding_since %}<li>Développe depuis {{ site_profile.coding_since }}</li>{% endif %}
         </ul>
         {% endif %}
@@ -31,20 +31,20 @@
     <li class="about-proof feature-panel" data-unveil>
       <p class="proof-figure"><span class="proof-number">{{ live_projects|length }}</span> <span class="proof-unit">site{{ live_projects|pluralize }} en ligne</span></p>
       <h3>Construire pour ici</h3>
-      <p>{% for project in live_projects %}<a href="{{ project.get_absolute_url }}">{{ project.title }}</a>{% if forloop.revcounter == 2 %} et {% elif not forloop.last %}, {% endif %}{% endfor %} : publiés et en ligne, au service de projets à Madagascar.</p>
+      <p>{% for project in live_projects %}<a href="{{ project.get_absolute_url }}">{{ project.title }}</a>{% if forloop.revcounter == 2 %} et {% elif not forloop.last %}, {% endif %}{% endfor %}&nbsp;: publié{{ live_projects|pluralize }} et en ligne, au service de projets à Madagascar.</p>
     </li>
     {% endif %}
     {% if skill_count %}
     <li class="about-proof feature-panel" data-unveil>
-      <p class="proof-figure"><span class="proof-number">{{ skill_count }}</span> <span class="proof-unit">compétences actives</span></p>
+      <p class="proof-figure"><span class="proof-number">{{ skill_count }}</span> <span class="proof-unit">compétence{{ skill_count|pluralize }} active{{ skill_count|pluralize }}</span></p>
       <h3>De l’écran au serveur</h3>
-      <p>Réparties en {{ domain_count }} domaine{{ domain_count|pluralize }} : interfaces, API Django, bases de données et déploiement.</p>
+      <p>Réparties en {{ domain_count }} domaine{{ domain_count|pluralize }}&nbsp;: {% for group in skill_groups %}{{ group.label|lower }}{% if forloop.revcounter == 2 %} et {% elif not forloop.last %}, {% endif %}{% endfor %}.</p>
     </li>
     {% endif %}
     <li class="about-proof feature-panel" data-unveil>
       <p class="proof-figure"><span class="proof-number">0</span> <span class="proof-unit">décalage à l’affichage</span></p>
       <h3>Le soin se mesure</h3>
-      <p>Ce portfolio ne bouge pas pendant son chargement et ne déborde jamais, de 320 à 2560 px de large. Il respecte la préférence «&nbsp;mouvement réduit&nbsp;» et reste lisible sans JavaScript.</p>
+      <p>Ce portfolio ne bouge pas pendant son chargement et ne déborde jamais, de 320 à 2560&nbsp;px de large. Il respecte la préférence «&nbsp;mouvement réduit&nbsp;» et reste lisible sans JavaScript.</p>
       <p class="proof-note">Mesuré sur ce portfolio, {{ quality_measured }}.</p>
     </li>
   </ul>
