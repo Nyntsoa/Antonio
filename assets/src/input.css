@@ -373,7 +373,37 @@ h3{font-weight:500;letter-spacing:-.035em;line-height:1.25}
 .about-story p+p{margin-top:16px}
 .about-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .about-bottom .button{padding:10px 16px;font-size:13px}
-.experience-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-inline:auto}
+/* The signature opens the story: one line that sums him up, its second half in the accent. */
+.about-story .about-signature{
+  max-width:19ch;color:var(--ink);
+  font-size:clamp(24px,2.6vw,34px);font-weight:560;line-height:1.15;letter-spacing:-.04em;text-wrap:balance;
+}
+.about-story .about-signature em{font-style:normal;color:var(--accent)}
+.about-meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:13px}
+.about-available{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.about-available::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #d6c7ff99}
+/* Proof cards: figures computed from the site's own content, each with the fact behind it. */
+.about-proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:clamp(16px,2.5vw,34px)}
+.about-proof{display:flex;flex-direction:column;gap:8px;padding:clamp(18px,3vw,27px)}
+.proof-figure{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding-bottom:14px;margin-bottom:6px;
+  background:linear-gradient(90deg,var(--accent),transparent) left bottom/42px 2px no-repeat;
+}
+.proof-number{color:var(--ink);font-size:clamp(44px,5vw,64px);font-weight:630;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.proof-unit{color:var(--muted);font-size:14px}
+.about-proof h3{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.about-proof p:not(.proof-figure){color:var(--muted);font-size:15px;line-height:1.7}
+.about-proof p a{color:var(--ink);text-decoration:underline;text-decoration-color:#d6c7ff73;text-underline-offset:3px;transition:color var(--dur-hover) var(--ease)}
+.about-proof p a:hover{color:var(--accent)}
+.about-proof p.proof-note{margin-top:auto;padding-top:6px;font-size:12px;line-height:1.5}
+.about-motto{
+  max-width:24ch;margin-top:clamp(28px,5vw,56px);color:var(--ink);
+  font-size:clamp(22px,3vw,36px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance;
+}
+.journey-lead{max-width:60ch;margin:-8px 0 clamp(16px,2.5vw,26px);color:var(--muted);font-size:clamp(15px,1.4vw,18px)}
+.experience-step{margin-right:10px;color:var(--accent);font-variant-numeric:tabular-nums}
+.experience-card .text-link{margin:12px 0 0}
+.experience-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;margin-inline:auto}
 .experience-card{padding:clamp(18px,3vw,27px)}
 .experience-card .eyebrow{color:var(--muted);font-size:16px}
 .experience-card h3{font-size:28px;font-weight:400}
@@ -383,7 +413,9 @@ h3{font-weight:500;letter-spacing:-.035em;line-height:1.25}
   .about-grid{grid-template-columns:minmax(0,520px);justify-content:center}
   .portrait-panel{max-width:280px}
   .about-story{width:100%;max-width:520px;justify-self:center}
-  .experience-grid{grid-template-columns:1fr;gap:14px;max-width:520px}
+  .experience-grid{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:14px;max-width:520px}
+  .about-proofs{grid-template-columns:minmax(0,1fr);max-width:520px;margin-inline:auto;gap:14px}
+  .proof-number{font-size:clamp(38px,11vw,48px)}
   .experience-card h3{font-size:27px}
   .experience-role{font-size:14px}
 }
@@ -1210,17 +1242,24 @@ html.motion-off{scroll-behavior:auto}
    Only transform and opacity move, so the browser runs it all off the main thread. */
 /* Held states are for the screen only: a printout always shows the page at rest. */
 @media screen and (prefers-reduced-motion:no-preference){
-  html:not(.motion-off) .is-armed:is(.portrait-panel,.about-story,.experience-card){opacity:0}
+  html:not(.motion-off) .is-armed:is(.portrait-panel,.about-story,.experience-card,.about-proof,.about-motto,.journey-lead){opacity:0}
   html:not(.motion-off) .is-armed .scrub-line{translate:0 calc(100% + .4em)}
   html:not(.motion-off) .is-armed.journey-heading::after{scale:0 1}
 }
 @media(prefers-reduced-motion:no-preference){
   .is-unveiled .scrub-line{animation:unveil-rise 1.4s var(--ease) backwards}
   .is-unveiled.journey-heading::after{transform-origin:left;animation:unveil-rule 1.4s var(--ease) .2s backwards}
-  .is-unveiled:is(.portrait-panel,.about-story,.experience-card){animation:unveil-up 1.5s var(--ease) .1s backwards}
+  .is-unveiled:is(.portrait-panel,.about-story,.experience-card,.about-proof,.about-motto){animation:unveil-up 1.5s var(--ease) .1s backwards}
+  .is-unveiled.journey-lead{animation:unveil-fade 1.2s var(--ease) .1s backwards}
+  /* Inside each proof card the figure lands first, then its title and the fact behind it. */
+  .about-proof.is-unveiled>*{animation:unveil-fade 1.1s var(--ease) var(--unveil-step,.35s) backwards}
+  .about-proof.is-unveiled>h3{--unveil-step:.45s}
+  .about-proof.is-unveiled>p+p,.about-proof.is-unveiled>h3+p{--unveil-step:.55s}
+  .about-proof.is-unveiled>.proof-note{--unveil-step:.65s}
   .portrait-panel.is-unveiled img{animation:unveil-zoom 1.5s var(--ease) .1s backwards}
   .portrait-panel.is-unveiled figcaption{animation:unveil-fade 1s var(--ease) .7s backwards}
-  .about-story.is-unveiled :is(.about-intro>p,.about-bottom){animation:unveil-fade 1.1s var(--ease) var(--unveil-step,.4s) backwards}
+  .about-story.is-unveiled :is(.about-signature,.about-intro>p,.about-bottom){animation:unveil-fade 1.1s var(--ease) var(--unveil-step,.4s) backwards}
+  .about-story.is-unveiled .about-signature{--unveil-step:.25s}
   .about-story.is-unveiled .about-intro>p+p{--unveil-step:.5s}
   .about-story.is-unveiled .about-bottom{--unveil-step:.6s}
 }

@@ -11,7 +11,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from .forms import ContactForm
 from .models import Project, Service, Skill, SiteProfile
-from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, SCREEN_LABELS, home_section_url, project_wall, skill_groups
+from .presentation import EXPERIENCES, PAGE_DESCRIPTIONS, QUALITY_MEASURED, SCREEN_LABELS, home_section_url, project_wall, skill_groups
 from .project_cases import case_content
 
 logger = logging.getLogger(__name__)
@@ -65,6 +65,15 @@ def render_portfolio(request, screen="home", *, form=None, project=None, status=
             skill for group in groups for skill in group["skills"] if skill["primary"] and skill["icon"]
         ][:4]
         context["experiences"] = EXPERIENCES
+        # À propos: figures computed from the content, so they stay true as it changes.
+        live_projects = [project for project in public_projects if project.live_url]
+        context.update({
+            "live_projects": live_projects,
+            "live_categories": sorted({project.category for project in live_projects}, key=lambda category: (category.order, category.name)),
+            "skill_count": sum(len(group["skills"]) for group in groups),
+            "domain_count": len(groups),
+            "quality_measured": QUALITY_MEASURED,
+        })
     elif screen == "contact":
         context["form"] = form if form is not None else ContactForm()
     response = render(request, "portfolio_site/desktop.html", context, status=status)

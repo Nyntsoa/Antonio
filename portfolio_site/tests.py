@@ -5,7 +5,7 @@ from django.core.cache import cache
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from .models import Category, ContactMessage, Project, Service
+from .models import Category, ContactMessage, Project, Service, SiteProfile, Skill
 
 class PortfolioPagesTests(TestCase):
     def setUp(self):
@@ -144,6 +144,51 @@ class PortfolioPagesTests(TestCase):
         sitemap = self.client.get('/sitemap.xml')
         self.assertNotContains(sitemap, '/a-propos/')
         self.assertNotContains(sitemap, '/competences/')
+
+    def test_about_figures_come_from_the_content(self):
+        Project.objects.filter(pk=self.published.pk).update(live_url="https://exemple.test/")
+        offline = Project.objects.create(
+            title="Projet sans adresse", slug="projet-sans-adresse", category=self.category,
+            summary="Publié mais pas encore en ligne.", status=Project.Status.PUBLISHED,
+        )
+        response = self.client.get(reverse("home"))
+        html = response.content.decode()
+        # Only public projects with an address count as "en ligne", each linked to its case study.
+        live = response.context["live_projects"]
+        self.assertEqual({project.pk for project in live},
+                         {project.pk for project in Project.objects.public() if project.live_url})
+        self.assertIn(self.published, live)
+        self.assertNotIn(offline, live)
+        self.assertNotIn(self.draft, live)
+        unit = "site en ligne" if len(live) == 1 else "sites en ligne"
+        self.assertIn(f'<span class="proof-number">{len(live)}</span> <span class="proof-unit">{unit}</span>', html)
+        self.assertIn(f'<a href="{self.published.get_absolute_url()}">Projet publié</a>', html)
+        # The skills figure is exactly the number of skills the Compétences section lists.
+        skill_count = response.context["skill_count"]
+        self.assertEqual(skill_count, html.split('class="skill-list"', 1)[1].split("</section>", 1)[0].count("<li"))
+        self.assertEqual(response.context["domain_count"], len(response.context["skill_groups"]))
+        self.assertIn(f'<span class="proof-number">{skill_count}</span> <span class="proof-unit">compétences actives</span>', html)
+        self.assertIn("Encore étudiant, <em>déjà en production.</em>", html)
+        self.assertIn(f"{len(live)} sites publiés" if len(live) > 1 else "1 site publié", html)
+
+    def test_about_optional_facts_show_only_once_filled(self):
+        profile = SiteProfile.get_solo()
+        response = self.client.get(reverse("home"))
+        for absent in ("about-meta", "about-available", "Langues :", "Développe depuis", "about-motto"):
+            self.assertNotContains(response, absent)
+        profile.signature = "Je construis le web d’ici."
+        profile.availability = "Disponible pour de nouveaux projets"
+        profile.languages = "malgache, français"
+        profile.coding_since = 2022
+        profile.motto = "Le détail fait la confiance"
+        profile.save()
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Je construis le web d’ici.")
+        self.assertNotContains(response, "déjà en production")
+        self.assertContains(response, '<li class="about-available">Disponible pour de nouveaux projets</li>', html=True)
+        self.assertContains(response, "Langues : malgache, français")
+        self.assertContains(response, "Développe depuis 2022")
+        self.assertContains(response, "«&nbsp;Le détail fait la confiance&nbsp;»")
 
     def test_page_metadata_follow_routes(self):
         response = self.client.get(reverse('home'))

@@ -16,7 +16,7 @@ class ProjectAdmin(admin.ModelAdmin):
 
 @admin.register(SiteProfile)
 class SiteProfileAdmin(admin.ModelAdmin):
-    fieldsets = [(None, {"fields": ("name", "profession", "intro", "journey")}), ("Coordonnées", {"fields": ("email", "phone", "location", "github_url", "linkedin_url")}), ("Médias", {"fields": ("photo", "cv")}), ("SEO et informations légales", {"fields": ("seo_title", "seo_description", "legal_notice", "privacy_notice")})]
+    fieldsets = [(None, {"fields": ("name", "profession", "intro", "journey")}), ("Coordonnées", {"fields": ("email", "phone", "location", "github_url", "linkedin_url")}), ("À propos", {"fields": ("signature", "availability", "languages", "coding_since", "motto")}), ("Médias", {"fields": ("photo", "cv")}), ("SEO et informations légales", {"fields": ("seo_title", "seo_description", "legal_notice", "privacy_notice")})]
     def has_add_permission(self, request):
         return not SiteProfile.objects.exists()
 

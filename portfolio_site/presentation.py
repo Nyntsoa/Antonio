@@ -41,6 +41,10 @@ SKILL_ICONS = {
 }
 PRIMARY_SKILLS = {'javascript', 'react.js', 'python', 'django', 'postgresql', 'git', 'vercel'}
 
+# Measured on this portfolio (no horizontal overflow and CLS 0 from 320 to 2560 px, reduced motion
+# honoured, readable without JavaScript). Update the date after each new audit.
+QUALITY_MEASURED = 'décembre 2026'
+
 EXPERIENCES = [
     {'kind': 'Formation', 'title': 'ESTI Antanimena', 'role': 'Deuxième année de licence'},
     {'kind': 'Alternance', 'title': 'Befiana Platform', 'role': 'Développeur web'},

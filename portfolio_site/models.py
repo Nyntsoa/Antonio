@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -210,6 +210,18 @@ class SiteProfile(models.Model):
     linkedin_url = models.URLField("LinkedIn", blank=True)
     photo = models.ImageField("photo", upload_to="profile/", validators=[IMAGE_VALIDATOR, validate_upload_size], blank=True)
     cv = models.FileField("CV (PDF)", upload_to="cv/", validators=[DOC_VALIDATOR, validate_upload_size, validate_pdf], blank=True)
+    # À propos: each fact is shown only once it is filled in, never with an invented default.
+    signature = models.CharField(
+        "phrase signature", max_length=90, blank=True,
+        help_text="Affichée en tête de « À propos ». Laissée vide : « Encore étudiant, déjà en production. »",
+    )
+    availability = models.CharField("disponibilité", max_length=80, blank=True, help_text="Par exemple « Disponible pour de nouveaux projets ». Laisser vide pour masquer.")
+    languages = models.CharField("langues parlées", max_length=120, blank=True, help_text="Laisser vide pour masquer.")
+    coding_since = models.PositiveSmallIntegerField(
+        "développe depuis (année)", null=True, blank=True,
+        validators=[MinValueValidator(1990), MaxValueValidator(2100)], help_text="Laisser vide pour masquer.",
+    )
+    motto = models.CharField("devise", max_length=140, blank=True, help_text="Vos propres mots, sans guillemets. Laisser vide pour masquer.")
     legal_notice = models.TextField("mentions légales", blank=True, help_text="À compléter avant publication.")
     privacy_notice = models.TextField("confidentialité", blank=True, help_text="À compléter avant publication.")
     seo_title = models.CharField("titre SEO", max_length=65, blank=True)

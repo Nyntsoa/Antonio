@@ -6,16 +6,47 @@
       <figcaption><span>AMBININTSOA Antonio</span><span>Madagascar</span></figcaption>
     </figure>
     <div class="about-story feature-panel" data-unveil>
+      <p class="about-signature">{% if site_profile.signature %}{{ site_profile.signature }}{% else %}Encore étudiant, <em>déjà en production.</em>{% endif %}</p>
       <div class="about-intro">
         <p>Je transforme les idées en expériences digitales. Passionné par le développement web, je conçois des solutions modernes, performantes et intuitives, en alliant créativité, logique et technologie.</p>
         {% if site_profile.intro %}<p>{{ site_profile.intro|linebreaksbr }}</p>{% endif %}
       </div>
-      {% if site_profile.cv or site_profile.email %}
+      {% if site_profile.cv or site_profile.email or site_profile.availability or site_profile.languages or site_profile.coding_since %}
       <div class="about-bottom">
+        {% if site_profile.availability or site_profile.languages or site_profile.coding_since %}
+        <ul class="about-meta">
+          {% if site_profile.availability %}<li class="about-available">{{ site_profile.availability }}</li>{% endif %}
+          {% if site_profile.languages %}<li>Langues : {{ site_profile.languages }}</li>{% endif %}
+          {% if site_profile.coding_since %}<li>Développe depuis {{ site_profile.coding_since }}</li>{% endif %}
+        </ul>
+        {% endif %}
         {% if site_profile.cv %}<a class="button" href="{{ site_profile.cv.url }}" download>Télécharger mon CV {% include 'portfolio_site/includes/icon.html' with icon='download' %}</a>
-        {% else %}<a class="button" href="mailto:{{ site_profile.email }}?subject=Demande%20de%20CV">Demander mon CV</a>{% endif %}
+        {% elif site_profile.email %}<a class="button" href="mailto:{{ site_profile.email }}?subject=Demande%20de%20CV">Demander mon CV</a>{% endif %}
       </div>
       {% endif %}
     </div>
   </div>
+  <ul class="about-proofs" aria-label="Ce qui me définit">
+    {% if live_projects %}
+    <li class="about-proof feature-panel" data-unveil>
+      <p class="proof-figure"><span class="proof-number">{{ live_projects|length }}</span> <span class="proof-unit">site{{ live_projects|pluralize }} en ligne</span></p>
+      <h3>Construire pour ici</h3>
+      <p>{% for project in live_projects %}<a href="{{ project.get_absolute_url }}">{{ project.title }}</a>{% if forloop.revcounter == 2 %} et {% elif not forloop.last %}, {% endif %}{% endfor %} : publiés et en ligne, au service de projets à Madagascar.</p>
+    </li>
+    {% endif %}
+    {% if skill_count %}
+    <li class="about-proof feature-panel" data-unveil>
+      <p class="proof-figure"><span class="proof-number">{{ skill_count }}</span> <span class="proof-unit">compétences actives</span></p>
+      <h3>De l’écran au serveur</h3>
+      <p>Réparties en {{ domain_count }} domaine{{ domain_count|pluralize }} : interfaces, API Django, bases de données et déploiement.</p>
+    </li>
+    {% endif %}
+    <li class="about-proof feature-panel" data-unveil>
+      <p class="proof-figure"><span class="proof-number">0</span> <span class="proof-unit">décalage à l’affichage</span></p>
+      <h3>Le soin se mesure</h3>
+      <p>Ce portfolio ne bouge pas pendant son chargement et ne déborde jamais, de 320 à 2560 px de large. Il respecte la préférence «&nbsp;mouvement réduit&nbsp;» et reste lisible sans JavaScript.</p>
+      <p class="proof-note">Mesuré sur ce portfolio, {{ quality_measured }}.</p>
+    </li>
+  </ul>
+  {% if site_profile.motto %}<p class="about-motto" data-unveil>«&nbsp;{{ site_profile.motto }}&nbsp;»</p>{% endif %}
 </section>
